@@ -414,25 +414,36 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   .dots .dot { animation: none; }
 }
 #enhQ,#enhFpsRow,#enhQNote{display:none!important}
-.gm { display: flex; flex-direction: column; gap: 12px; padding-bottom: 28px; }
-.gm-bar { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--muted); }
-.gm-bar b { color: var(--fg); font-size: 16px; }
-#gCv { width: 100%; max-width: 480px; aspect-ratio: 3 / 4; align-self: center; touch-action: none; border: 1px solid rgba(61, 139, 255, 0.5); background: #050b1c; border-radius: 2px; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-.gm-how { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); text-align: center; }
-.gm-row { justify-content: center; }
-.gm-box { border: 1px solid rgba(61, 139, 255, 0.4); background: rgba(10, 28, 62, 0.45); border-radius: 2px; padding: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
-.gm-tabs { display: flex; gap: 8px; margin-bottom: 8px; }
-.gm form { display: flex; flex-direction: column; gap: 8px; }
-.gm form input { width: 100%; box-sizing: border-box; background: rgba(4, 12, 30, 0.8); border: 1px solid rgba(61, 139, 255, 0.45); color: var(--fg); border-radius: 2px; padding: 10px 12px; font: inherit; font-size: 16px; }
-.gm form input:focus { outline: 2px solid var(--accent-2); outline-offset: 1px; border-color: var(--accent-2); }
-.gm .sbtn[aria-pressed="true"] { border-color: var(--accent-2); background: var(--surface-2); color: var(--accent-2); }
-.gm-lb { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
-.gm-lb li { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border: 1px solid rgba(61, 139, 255, 0.2); border-radius: 2px; font-size: 14px; }
-.gm-lb li b.rk { width: 28px; color: var(--accent-2); text-align: center; }
-.gm-lb li span.nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gm-lb li span.sc { font-variant-numeric: tabular-nums; color: var(--fg); }
-.gm-lb li.me { border-color: var(--accent-2); background: rgba(40, 110, 220, 0.2); }
-.gm-lb li.gm-empty { color: var(--muted); justify-content: center; }
+.st { display: flex; flex-direction: column; gap: 12px; padding-bottom: 28px; }
+.st-price { display: flex; align-items: baseline; gap: 10px; }
+.st-price span { font-size: 40px; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; }
+.st-price small { font-size: 16px; font-variant-numeric: tabular-nums; }
+.st-price.up small, .st-price.up span { color: #3dffa0; }
+.st-price.dn small, .st-price.dn span { color: #ff5d7a; }
+#stCv { width: 100%; aspect-ratio: 16 / 10; border: 1px solid rgba(61, 139, 255, 0.5); background: #050b1c; border-radius: 2px; touch-action: manipulation; }
+.st-flip { font-size: 13px; color: var(--muted); text-align: center; }
+.st-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.st-grid div { border: 1px solid rgba(61, 139, 255, 0.4); background: rgba(10, 28, 62, 0.45); border-radius: 2px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.st-grid span { font-size: 12px; color: var(--muted); }
+.st-grid b { font-size: 17px; color: var(--fg); font-variant-numeric: tabular-nums; }
+.st-row .sbtn { flex: 1; text-align: center; justify-content: center; }
+.st-buy { border-color: #3dffa0 !important; color: #3dffa0 !important; }
+.st-sell { border-color: #ff5d7a !important; color: #ff5d7a !important; }
+.st .sbtn:disabled { opacity: 0.4; }
+.st-box { border: 1px solid rgba(61, 139, 255, 0.4); background: rgba(10, 28, 62, 0.45); border-radius: 2px; padding: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.st-sub { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.st-tabs { display: flex; gap: 8px; }
+.st form { display: flex; flex-direction: column; gap: 8px; }
+.st form input { width: 100%; box-sizing: border-box; background: rgba(4, 12, 30, 0.8); border: 1px solid rgba(61, 139, 255, 0.45); color: var(--fg); border-radius: 2px; padding: 10px 12px; font: inherit; font-size: 16px; }
+.st form input:focus { outline: 2px solid var(--accent-2); outline-offset: 1px; border-color: var(--accent-2); }
+.st .sbtn[aria-pressed="true"] { border-color: var(--accent-2); background: var(--surface-2); color: var(--accent-2); }
+.st-lb { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.st-lb li { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border: 1px solid rgba(61, 139, 255, 0.2); border-radius: 2px; font-size: 14px; }
+.st-lb li b.rk { width: 28px; color: var(--accent-2); text-align: center; }
+.st-lb li span.nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-lb li span.sc { font-variant-numeric: tabular-nums; color: var(--fg); }
+.st-lb li.me { border-color: var(--accent-2); background: rgba(40, 110, 220, 0.2); }
+.st-lb li.st-empty { color: var(--muted); justify-content: center; }
 </style>
 
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -470,8 +481,8 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   <button type="button" data-go="platforms">แพลตฟอร์มของฉัน</button>
   <button type="button" data-go="cutout">ลบพื้นหลังรูป</button>
   <button type="button" data-go="enhance">ปรับแต่งรูป</button>
-  <button type="button" data-go="games">เกม</button>
   <button type="button" data-go="mp3">แปลงเป็น MP3</button>
+  <button type="button" data-go="stock">กราฟหุ้นจำลอง</button>
   <button type="button" data-go="report">แจ้งปัญหา</button>
 </nav>
 
@@ -554,7 +565,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     <p class="addhint">อยากได้ไอคอนบนหน้าจอมือถือ: กดเมนู ⋮ ของ Chrome แล้วเลือก &ldquo;เพิ่มลงในหน้าจอหลัก&rdquo; <i style="font-style:normal">(Add to Home screen, แอด ทู โฮม สกรีน)</i></p>
   </section>
 
-  <footer>จุดสีฟ้าบนแถบหน้าต่าง กดเพื่อย่อหรือขยายหน้าต่างได้<br><small style="opacity:.6">เวอร์ชันเว็บ 4-12 เกม 2</small></footer>
+  <footer>จุดสีฟ้าบนแถบหน้าต่าง กดเพื่อย่อหรือขยายหน้าต่างได้<br><small style="opacity:.6">เวอร์ชันเว็บ 18-12 ล็อกอิน</small></footer>
 </div>
 
 <div class="wrap" id="view-cutout" hidden>
@@ -674,6 +685,68 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   </div>
 </div>
 
+<div class="wrap" id="view-stock" hidden>
+  <header>
+    <button class="back" id="backStock" type="button">&larr; หน้าแพลตฟอร์ม</button>
+    <h1>กราฟหุ้นจำลอง</h1>
+    <p class="tagline">เล่นสนุก ๆ ราคาขึ้นลงสุ่ม 50/50 เหมือนทอยเหรียญ ใช้เงินจำลองเท่านั้น ไม่ใช่ราคาตลาดจริง และไม่ใช่คำแนะนำการลงทุน</p>
+  </header>
+  <div class="hud-label"><span>เล่นสนุก: หุ้นจำลอง KTXZ</span><b id="stState">กำลังวิ่ง</b></div>
+  <div class="st">
+    <div class="st-box" id="stAcct">
+      <div id="stOut">
+        <b>บัญชี</b>
+        <span class="st-sub">สมัครสมาชิกเพื่อให้เงินและหุ้นของคุณตามไปทุกเครื่อง และขึ้นอันดับรวม ไม่สมัครก็เล่นได้ตามปกติ</span>
+        <div class="st-tabs"><button class="sbtn" id="stTabIn" type="button" aria-pressed="true">เข้าสู่ระบบ</button><button class="sbtn" id="stTabUp" type="button" aria-pressed="false">สมัครสมาชิก</button></div>
+        <form id="stForm" novalidate>
+          <input type="text" id="stName" maxlength="16" placeholder="ชื่อที่แสดงในอันดับ" autocomplete="nickname" hidden>
+          <input type="text" id="stMail" inputmode="email" autocapitalize="none" placeholder="อีเมล" autocomplete="email">
+          <input type="password" id="stPass" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัว)" autocomplete="current-password">
+          <div class="row">
+            <button class="sbtn" id="stSubmit" type="submit">เข้าสู่ระบบ</button>
+            <button class="sbtn" id="stForgot" type="button">ลืมรหัสผ่าน</button>
+          </div>
+        </form>
+      </div>
+      <div id="stIn" hidden>
+        <div>สวัสดี <b id="stUser"></b></div>
+        <span class="st-sub" id="stSync">ข้อมูลของคุณจะบันทึกในบัญชีอัตโนมัติ</span>
+        <div class="row"><button class="sbtn" id="stLogout" type="button">ออกจากระบบ</button></div>
+      </div>
+      <p class="msg" id="stAuthMsg" role="status"></p>
+    </div>
+    <div class="st-price"><span id="stPrice">100.00</span><small id="stChg">+0.00%</small></div>
+    <canvas id="stCv" aria-label="กราฟราคาหุ้นจำลอง"></canvas>
+    <div class="st-flip" id="stFlip">ขึ้น 0 ครั้ง · ลง 0 ครั้ง</div>
+    <div class="st-grid">
+      <div><span>เงินสด</span><b id="stCash">1,000.00</b></div>
+      <div><span>หุ้นที่ถือ</span><b id="stSh">0</b></div>
+      <div><span>มูลค่ารวม</span><b id="stTot">1,000.00</b></div>
+      <div><span>กำไร/ขาดทุน</span><b id="stPl">0.00%</b></div>
+    </div>
+    <div class="row st-row">
+      <button class="sbtn st-buy" id="stB1" type="button">ซื้อ 1 ใน 4</button>
+      <button class="sbtn st-buy" id="stB2" type="button">ซื้อสุดตัว</button>
+    </div>
+    <div class="row st-row">
+      <button class="sbtn st-sell" id="stS1" type="button">ขาย 1 ใน 4</button>
+      <button class="sbtn st-sell" id="stS2" type="button">ขายทั้งหมด</button>
+    </div>
+    <div class="row st-row">
+      <button class="sbtn" id="stPause" type="button">หยุดชั่วคราว</button>
+      <button class="sbtn" id="stReset" type="button">เริ่มใหม่</button>
+    </div>
+    <p class="msg" id="stMsg" role="status"></p>
+
+    <div class="st-box">
+      <div class="row" style="justify-content:space-between"><b>อันดับรวย 20 อันดับแรก</b><button class="sbtn" id="stRefresh" type="button">รีเฟรช</button></div>
+      <ol class="st-lb" id="stLb"><li class="st-empty">กำลังโหลดอันดับ</li></ol>
+      <span class="st-sub">จัดอันดับจากมูลค่ารวม (เงินสด + หุ้น) ของเงินจำลอง เฉพาะคนที่สมัครและเข้าสู่ระบบ</span>
+    </div>
+    <p class="gm-how" style="text-align:center">ราคาเปลี่ยนทุก 1 วินาที ขึ้นหรือลงโอกาสเท่ากัน ไม่มีใครรู้ว่าอันต่อไปจะเป็นอย่างไร ไม่ได้สมัครสมาชิก ข้อมูลเก็บในเครื่องนี้เท่านั้น</p>
+  </div>
+</div>
+
 <div class="wrap" id="view-mp3" hidden>
   <header>
     <button class="back" id="backMp3" type="button">&larr; หน้าแพลตฟอร์ม</button>
@@ -712,51 +785,6 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
         <button class="sbtn" id="mp3Prev" type="button">ฟังตัวอย่าง</button>
         <button class="sbtn" id="mp3Save" type="button">แปลงเป็น MP3 และบันทึก</button>
       </div>
-    </div>
-  </div>
-</div>
-
-<div class="wrap" id="view-games" hidden>
-  <header>
-    <button class="back" id="backGames" type="button">&larr; หน้าแพลตฟอร์ม</button>
-    <h1>เกม</h1>
-    <p class="tagline">เล่นเก็บคะแนน สู้กับคนอื่นในตารางอันดับรวม ล็อกอินแล้วคะแนนตามไปทุกเครื่อง</p>
-  </header>
-  <div class="hud-label"><span id="gTitle">เกม: KTXZ DASH</span><b id="gStatus">พร้อมเล่น</b></div>
-  <div class="gm">
-    <div class="gm-tabs"><button class="sbtn" id="gSelDash" type="button" aria-pressed="true">KTXZ DASH</button><button class="sbtn" id="gSelSpace" type="button" aria-pressed="false">SPACE DODGE</button></div>
-    <div class="gm-bar"><span>คะแนน <b id="gScore">0</b></span><span>สูงสุดในเครื่อง <b id="gBest">0</b></span></div>
-    <canvas id="gCv" aria-label="เกม KTXZ Dash แตะหน้าจอเพื่อกระโดด"></canvas>
-    <p class="gm-how" id="gHow">แตะหน้าจอเพื่อกระโดด แตะอีกครั้งกลางอากาศเพื่อกระโดดสองชั้น หลบสิ่งกีดขวางให้ได้นานที่สุด</p>
-    <div class="row gm-row">
-      <button class="sbtn" id="gAgain" type="button">เล่นใหม่</button>
-      <button class="sbtn" id="gCopy" type="button">คัดลอกคะแนนส่งเพื่อน</button>
-    </div>
-    <p class="msg" id="gMsg" role="status"></p>
-    <div class="gm-box" id="gAuth">
-      <div id="gOut">
-        <div class="gm-tabs"><button class="sbtn" id="gTabIn" type="button" aria-pressed="true">เข้าสู่ระบบ</button><button class="sbtn" id="gTabUp" type="button" aria-pressed="false">สมัครสมาชิก</button></div>
-        <form id="gForm" novalidate>
-          <input type="text" id="gName" maxlength="16" placeholder="ชื่อที่แสดงในอันดับ" autocomplete="nickname" hidden>
-          <input type="text" id="gMail" inputmode="email" autocapitalize="none" placeholder="อีเมล" autocomplete="email">
-          <input type="password" id="gPass" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัว)" autocomplete="current-password">
-          <div class="row">
-            <button class="sbtn" id="gSubmit" type="submit">เข้าสู่ระบบ</button>
-            <button class="sbtn" id="gGoogle" type="button">เข้าด้วย Google</button>
-            <button class="sbtn" id="gForgot" type="button">ลืมรหัสผ่าน</button>
-          </div>
-        </form>
-      </div>
-      <div id="gIn" hidden>
-        <div>สวัสดี <b id="gUser"></b></div>
-        <div style="color:var(--muted);font-size:13px">คะแนนสูงสุดในอันดับ <b id="gCloud" style="color:var(--fg)">-</b></div>
-        <div class="row"><button class="sbtn" id="gLogout" type="button">ออกจากระบบ</button></div>
-      </div>
-      <p class="msg" id="gAuthMsg" role="status"></p>
-    </div>
-    <div class="gm-box">
-      <div class="row" style="justify-content:space-between"><b id="gLbT">อันดับรวม KTXZ DASH 20 อันดับแรก</b><button class="sbtn" id="gRefresh" type="button">รีเฟรช</button></div>
-      <ol class="gm-lb" id="gLb"><li class="gm-empty">กำลังเตรียมอันดับ</li></ol>
     </div>
   </div>
 </div>
@@ -896,14 +924,14 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     // OWNER: add a new block at the TOP of this list each time you update the site.
     // type: 'add' = เพิ่ม, 'del' = เอาออก, 'chg' = ปรับปรุง. Change "id" so visitors see the red dot again.
     var UPDATES = [
-      { id: '2026-11-18b', date: '18 พ.ย. 2569', items: [
-        ['chg', 'ทุกหน้าเปลี่ยนเป็นสไตล์แผงเรืองแสงเหมือนกัน และแถบเลื่อนในหน้าเครื่องมือรูปใหญ่ขึ้น กดง่ายขึ้นบนมือถือ'],
+      { id: '2026-12-18b', date: '18 ธ.ค. 2569', items: [
+        ['add', 'หน้ากราฟหุ้นจำลอง: สมัครสมาชิก/เข้าสู่ระบบด้วยอีเมล เงินและหุ้นตามไปทุกเครื่อง และมีอันดับรวย 20 อันดับแรก (ไม่สมัครก็เล่นได้เหมือนเดิม)']
       ] },
-      { id: '2026-12-04a', date: '4 ธ.ค. 2569', items: [
-        ['add', 'เกมที่ 2 ในหน้าเกม: SPACE DODGE ลากนิ้วบังคับยานหลบอุกกาบาต เก็บเพชรฟ้าเพิ่มคะแนน มีอันดับรวมแยกจากเกมแรก']
+      { id: '2026-12-18a', date: '18 ธ.ค. 2569', items: [
+        ['add', 'หน้าใหม่ "กราฟหุ้นจำลอง" ในเมนู: ราคาขึ้นลงสุ่ม 50/50 ทุก 1 วินาที ซื้อขายด้วยเงินจำลอง เล่นสนุก ๆ ไม่ใช่ข้อมูลตลาดจริง']
       ] },
-      { id: '2026-11-22a', date: '22 พ.ย. 2569', items: [
-        ['add', 'หน้าใหม่ "เกม" ในเมนู: เกม KTXZ DASH แตะเพื่อกระโดดหลบสิ่งกีดขวาง เก็บคะแนนสูงสุด มีระบบสมัคร/เข้าสู่ระบบและอันดับรวม (อันดับรวมจะเปิดใช้เมื่อเจ้าของตั้งค่าเสร็จ)']
+      { id: '2026-12-17a', date: '17 ธ.ค. 2569', items: [
+        ['del', 'เอาหน้าเกมและระบบล็อกอิน/อันดับรวมออก']
       ] },
       { id: '2026-11-20l', date: '20 พ.ย. 2569', items: [
         ['chg', 'หน้าปรับแต่งรูป: แยกปุ่มเลือกรูป เลือกวิดีโอ และเลือกวิดีโอจากไฟล์ (โฟลเดอร์ดาวน์โหลด) เพราะบางเครื่องตัวเลือกเดียวแสดงแต่รูป']
@@ -985,6 +1013,9 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
       { id: '2026-11-18e', date: '18 พ.ย. 2569', items: [
         ['add', 'เพิ่มปุ่มเปิด/ปิดเพลง มุมซ้ายล่าง (เพลงของ KTXZ เอง)']
       ] },
+      { id: '2026-11-18b', date: '18 พ.ย. 2569', items: [
+        ['chg', 'ทุกหน้าเปลี่ยนเป็นสไตล์แผงเรืองแสงเหมือนกัน และแถบเลื่อนในหน้าเครื่องมือรูปใหญ่ขึ้น กดง่ายขึ้นบนมือถือ'],
+      ] },
       { id: '2026-11-18', date: '18 พ.ย. 2569', items: [
         ['chg', 'หน้าแพลตฟอร์มเปลี่ยนเป็นสไตล์แผงเรืองแสงสีฟ้า มีลูกโลกหมุนและนาฬิกาด้านบน'],
       ] },
@@ -1063,7 +1094,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   var cutv = document.getElementById('view-cutout');
   var enhv = document.getElementById('view-enhance');
   var mp3v = document.getElementById('view-mp3');
-  var gamev = document.getElementById('view-games');
+  var stockv = document.getElementById('view-stock');
   var logo = document.querySelector('.logo');
   var busy = false;
   var menuBtn = document.getElementById('menuBtn'), menuPanel = document.getElementById('menuPanel');
@@ -1085,8 +1116,8 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   function route() {
     var h = location.hash;
     var view;
-    view = h === '#platforms' ? 'plats' : (h === '#report' ? 'report' : (h === '#cutout' ? 'cut' : (h === '#enhance' ? 'enh' : (h === '#mp3' ? 'mp3' : (h === '#games' ? 'games' : 'home')))));
-    var views = { home: home, plats: plats, report: rep3, cut: cutv, enh: enhv, mp3: mp3v, games: gamev };
+    view = h === '#platforms' ? 'plats' : (h === '#report' ? 'report' : (h === '#cutout' ? 'cut' : (h === '#enhance' ? 'enh' : (h === '#mp3' ? 'mp3' : (h === '#stock' ? 'stock' : 'home')))));
+    var views = { home: home, plats: plats, report: rep3, cut: cutv, enh: enhv, mp3: mp3v, stock: stockv };
     Object.keys(views).forEach(function (k) { views[k].hidden = k !== view; });
     var el = views[view];
     el.classList.remove('enter');
@@ -1096,7 +1127,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     closeMenu();
     menuBtn.hidden = view === 'home';
     Array.prototype.forEach.call(menuPanel.querySelectorAll('button'), function (b) {
-      var go = b.getAttribute('data-go'), cur = view === 'home' ? '' : (view === 'plats' ? 'platforms' : (view === 'cut' ? 'cutout' : (view === 'enh' ? 'enhance' : (view === 'mp3' ? 'mp3' : (view === 'games' ? 'games' : 'report')))));
+      var go = b.getAttribute('data-go'), cur = view === 'home' ? '' : (view === 'plats' ? 'platforms' : (view === 'cut' ? 'cutout' : (view === 'enh' ? 'enhance' : (view === 'mp3' ? 'mp3' : (view === 'stock' ? 'stock' : 'report')))));
       if (go === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     busy = false;
@@ -2484,323 +2515,182 @@ function remuxFmp4(ab) {
   })();
 
 
-  // ---- games: KTXZ Dash + login + leaderboard ----
+
+  // ---- fun simulated stock chart (fake money) ----
   (function () {
     function $(id) { return document.getElementById(id); }
-    // วางค่า firebaseConfig ตรงนี้ (ตัวอย่าง: { apiKey: '...', authDomain: '...', projectId: '...', appId: '...' }) ถ้ายังเป็น null ระบบล็อกอินและอันดับรวมจะยังไม่ทำงาน แต่เกมเล่นได้
-    var FB_CONFIG = null;
-    var FB_VER = '10.14.1', MAXSCORE = 100000;
-    var gv = $('view-games'), cv = $('gCv'), g = cv.getContext('2d');
-    var W = 360, H = 480, GY = 400, PX = 70, R = 16, GRAV = 2300;
-    var font = 'sans-serif';
-    try { font = getComputedStyle(document.body).fontFamily || font; } catch (e) {}
-    var state = 'ready', score = 0, dist = 0, speed = 300, best = 0, py = GY - R, vy = 0, jumps = 0, obs = [], nextGap = 0, last = 0, raf = 0, overAt = 0, bgx = 0, stars = [], trail = [], flash = 0, scale = 1;
-    try { best = +localStorage.getItem('ktxzDashBest') || 0; } catch (e) {}
-    $('gBest').textContent = best;
-    for (var i = 0; i < 40; i++) stars.push({ x: Math.random() * W, y: Math.random() * (GY - 20), s: 0.5 + Math.random() * 1.5, v: 0.1 + Math.random() * 0.3 });
-
+    var sv = $('view-stock'), cv = $('stCv'), g = cv.getContext('2d');
+    var KEY = 'ktxzStock', MAXP = 120, START = 1000;
+    var S = { hist: [100], cash: START, sh: 0, ups: 0, dns: 0, paused: false };
+    try { var raw = JSON.parse(localStorage.getItem(KEY) || 'null'); if (raw && raw.hist && raw.hist.length && isFinite(raw.cash) && isFinite(raw.sh)) { S = raw; } } catch (e) {}
+    var timer = 0, scale = 1, W = 320, H = 200;
+    function price() { return S.hist[S.hist.length - 1]; }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+    function fmt(n, d) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }); }
+    function msg(t) { var m = $('stMsg'); m.textContent = t; clearTimeout(msg.t); if (t) msg.t = setTimeout(function () { m.textContent = ''; }, 3500); }
+    function tick() {
+      var p = price(), up = Math.random() < 0.5, pct = 0.4 + Math.random() * 2.2;
+      var np = Math.max(1, Math.round(p * (1 + (up ? 1 : -1) * pct / 100) * 100) / 100);
+      S.hist.push(np); if (S.hist.length > MAXP) S.hist.shift();
+      if (np > p) S.ups++; else if (np < p) S.dns++;
+      save(); render();
+    }
     function fit() {
-      var dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 360;
-      cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr * H / W); scale = cv.width / W;
-      if (gmode === 'space') spDraw(); else draw();
+      var dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 320;
+      W = 320; H = 200; cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr * H / W); scale = cv.width / W;
+      render();
     }
-    function reset() { score = 0; dist = 0; speed = 300; py = GY - R; vy = 0; jumps = 0; obs = []; trail = []; nextGap = 420; $('gScore').textContent = 0; }
-    function addObs() {
-      var r = Math.random(), o;
-      if (r < 0.4) o = { t: 's', w: 26, h: 30 };
-      else if (r < 0.8) o = { t: 'b', w: 30 + Math.floor(Math.random() * 14), h: 38 + Math.floor(Math.random() * 24) };
-      else o = { t: 'b', w: 24, h: 66 };
-      o.x = W + 20; obs.push(o);
-      nextGap = speed * (0.78 + Math.random() * 0.75) + o.w;
-    }
-    function jump() {
-      if (state === 'ready' || state === 'over') {
-        if (state === 'over' && performance.now() - overAt < 450) return;
-        start(); return;
-      }
-      if (state === 'paused') { state = 'run'; last = performance.now(); loop(); return; }
-      if (jumps < 2) { vy = jumps === 0 ? -760 : -680; jumps++; }
-    }
-    function start() { reset(); state = 'run'; $('gStatus').textContent = 'กำลังเล่น'; last = performance.now(); vy = -760; jumps = 1; cancelAnimationFrame(raf); loop(); }
-    function over() {
-      state = 'over'; overAt = performance.now(); flash = 1;
-      var fin = Math.min(MAXSCORE, score);
-      if (fin > best) { best = fin; try { localStorage.setItem('ktxzDashBest', String(best)); } catch (e) {} $('gBest').textContent = best; }
-      $('gStatus').textContent = 'จบเกม ' + fin + ' คะแนน';
-      submitScore(fin);
+    function render() {
+      var h = S.hist, p = h[h.length - 1], prev = h.length > 1 ? h[h.length - 2] : p, chg = prev ? (p - prev) / prev * 100 : 0;
+      $('stPrice').textContent = fmt(p); $('stChg').textContent = (chg >= 0 ? '+' : '') + fmt(chg) + '%';
+      var box = $('stPrice').parentNode; box.className = 'st-price ' + (chg > 0 ? 'up' : chg < 0 ? 'dn' : '');
+      $('stFlip').textContent = 'ขึ้น ' + S.ups + ' ครั้ง · ลง ' + S.dns + ' ครั้ง (ใกล้เคียงกัน เพราะสุ่ม 50/50)';
+      var tot = S.cash + S.sh * p, pl = (tot - START) / START * 100;
+      $('stCash').textContent = fmt(S.cash); $('stSh').textContent = fmt(S.sh, S.sh % 1 ? 2 : 0); $('stTot').textContent = fmt(tot);
+      var pe = $('stPl'); pe.textContent = (pl >= 0 ? '+' : '') + fmt(pl) + '%'; pe.style.color = pl > 0 ? '#3dffa0' : pl < 0 ? '#ff5d7a' : '';
+      $('stB1').disabled = $('stB2').disabled = S.cash < p * 0.01; $('stS1').disabled = $('stS2').disabled = S.sh <= 0;
+      $('stPause').textContent = S.paused ? 'เล่นต่อ' : 'หยุดชั่วคราว'; $('stState').textContent = S.paused ? 'หยุดอยู่' : 'กำลังวิ่ง';
       draw();
     }
-    function loop() {
-      if (gv.hidden) { if (state === 'run') state = 'paused'; return; }
-      if (state !== 'run') { draw(); return; }
-      var now = performance.now(), dt = Math.min(0.033, (now - last) / 1000); last = now;
-      step(dt); draw();
-      if (state === 'run') raf = requestAnimationFrame(loop);
-    }
-    function step(dt) {
-      dist += speed * dt; score = Math.floor(dist / 20); speed = Math.min(620, 300 + score * 0.5);
-      $('gScore').textContent = score;
-      vy += GRAV * dt; py += vy * dt;
-      if (py >= GY - R) { py = GY - R; vy = 0; jumps = 0; }
-      trail.push({ x: PX, y: py, a: 1 }); if (trail.length > 10) trail.shift();
-      bgx = (bgx + speed * dt * 0.5) % 40;
-      nextGap -= speed * dt;
-      if (nextGap <= 0) addObs();
-      for (var i = obs.length - 1; i >= 0; i--) {
-        var o = obs[i]; o.x -= speed * dt;
-        if (o.x + o.w < -10) { obs.splice(i, 1); continue; }
-        var ox = o.x + (o.t === 's' ? 5 : 3), ow = o.w - (o.t === 's' ? 10 : 6), oh = o.h - (o.t === 's' ? 8 : 2);
-        if (PX + 11 > ox && PX - 11 < ox + ow && py + 11 > GY - oh) { over(); return; }
-      }
-    }
     function draw() {
-      g.setTransform(scale, 0, 0, scale, 0, 0);
-      var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#040a1a'); bg.addColorStop(1, '#0a1c3e');
-      g.fillStyle = bg; g.fillRect(0, 0, W, H);
-      g.fillStyle = 'rgba(180,215,255,0.7)';
-      stars.forEach(function (s) { s.x -= s.v * (state === 'run' ? speed / 300 : 0.3); if (s.x < 0) s.x += W; g.fillRect(s.x, s.y, s.s, s.s); });
-      g.strokeStyle = 'rgba(61,139,255,0.16)'; g.lineWidth = 1;
-      for (var x = -bgx; x < W; x += 40) { g.beginPath(); g.moveTo(x, GY); g.lineTo(x, H); g.stroke(); }
-      for (var y = GY + 20; y < H; y += 20) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-      g.strokeStyle = '#7fd0ff'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, GY); g.lineTo(W, GY); g.stroke();
-      obs.forEach(function (o) {
-        if (o.t === 's') {
-          g.fillStyle = '#ff4fa3'; g.beginPath(); g.moveTo(o.x, GY); g.lineTo(o.x + o.w / 2, GY - o.h); g.lineTo(o.x + o.w, GY); g.closePath(); g.fill();
-        } else {
-          g.fillStyle = 'rgba(61,255,255,0.18)'; g.fillRect(o.x, GY - o.h, o.w, o.h);
-          g.strokeStyle = '#3dffff'; g.lineWidth = 2; g.strokeRect(o.x + 1, GY - o.h + 1, o.w - 2, o.h - 2);
-        }
-      });
-      trail.forEach(function (t, i) { g.fillStyle = 'rgba(61,165,255,' + (0.04 + i * 0.03) + ')'; g.beginPath(); g.arc(PX - (trail.length - i) * 5, t.y, R * (0.4 + i * 0.05), 0, 6.283); g.fill(); });
-      g.fillStyle = 'rgba(61,165,255,0.25)'; g.beginPath(); g.arc(PX, py, R + 9, 0, 6.283); g.fill();
-      g.fillStyle = '#3da5ff'; g.beginPath(); g.arc(PX, py, R, 0, 6.283); g.fill();
-      g.fillStyle = '#e8f4ff'; g.beginPath(); g.arc(PX - 3, py - 3, R * 0.45, 0, 6.283); g.fill();
-      g.textAlign = 'center';
-      g.fillStyle = '#e8eefc'; g.font = '700 34px ' + font; g.fillText(String(score), W / 2, 56);
-      if (state !== 'run') {
-        g.fillStyle = 'rgba(2,6,16,0.62)'; g.fillRect(0, 0, W, H);
-        g.fillStyle = '#7fd0ff'; g.font = '700 30px ' + font;
-        if (state === 'ready') { g.fillText('KTXZ DASH', W / 2, 190); g.fillStyle = '#e8eefc'; g.font = '600 18px ' + font; g.fillText('แตะเพื่อเริ่ม', W / 2, 232); }
-        else if (state === 'paused') { g.fillText('พักเกม', W / 2, 200); g.fillStyle = '#e8eefc'; g.font = '600 18px ' + font; g.fillText('แตะเพื่อเล่นต่อ', W / 2, 238); }
-        else {
-          g.fillText('จบเกม', W / 2, 170); g.fillStyle = '#e8eefc'; g.font = '700 44px ' + font; g.fillText(String(Math.min(MAXSCORE, score)), W / 2, 226);
-          g.font = '600 16px ' + font; g.fillStyle = '#8fa0c7'; g.fillText('สูงสุดในเครื่อง ' + best, W / 2, 262); g.fillStyle = '#e8eefc'; g.fillText('แตะเพื่อเล่นใหม่', W / 2, 300);
-        }
-      }
+      g.setTransform(scale, 0, 0, scale, 0, 0); g.fillStyle = '#050b1c'; g.fillRect(0, 0, W, H);
+      var h = S.hist, mn = Infinity, mx = -Infinity, i;
+      for (i = 0; i < h.length; i++) { if (h[i] < mn) mn = h[i]; if (h[i] > mx) mx = h[i]; }
+      if (mx - mn < 1) { mx += 1; mn -= 1; } var pad = (mx - mn) * 0.12; mn -= pad; mx += pad;
+      var L = 6, R = 52, T = 10, B = 10, cw = W - L - R, ch = H - T - B;
+      function X(k) { return L + (h.length > 1 ? k / (MAXP - 1) * cw * Math.min(1, 1) : cw / 2); }
+      function Y(v) { return T + (1 - (v - mn) / (mx - mn)) * ch; }
+      g.strokeStyle = 'rgba(61,139,255,0.18)'; g.lineWidth = 1; g.fillStyle = 'rgba(160,185,235,0.8)'; g.font = '10px sans-serif'; g.textAlign = 'left';
+      for (i = 0; i <= 4; i++) { var v = mn + (mx - mn) * i / 4, y = Y(v); g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke(); g.fillText(fmt(v, 1), W - R + 4, y + 3); }
+      var up = h[h.length - 1] >= h[0], col = up ? '#3dffa0' : '#ff5d7a';
+      var off = MAXP - h.length;
+      g.beginPath(); for (i = 0; i < h.length; i++) { var xx = L + (i + off) / (MAXP - 1) * cw, yy = Y(h[i]); if (i) g.lineTo(xx, yy); else g.moveTo(xx, yy); }
+      g.strokeStyle = col; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke();
+      var lx = L + (h.length - 1 + off) / (MAXP - 1) * cw, ly = Y(h[h.length - 1]);
+      g.lineTo(lx, T + ch); g.lineTo(L + off / (MAXP - 1) * cw, T + ch); g.closePath(); g.fillStyle = up ? 'rgba(61,255,160,0.10)' : 'rgba(255,93,122,0.10)'; g.fill();
+      g.fillStyle = col; g.beginPath(); g.arc(lx, ly, 3.5, 0, 6.283); g.fill();
     }
-    cv.addEventListener('pointerdown', function (e) { if (gmode !== 'dash') return; e.preventDefault(); jump(); });
-    window.addEventListener('keydown', function (e) { if (gv.hidden || gmode !== 'dash') return; if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); jump(); } });
-    $('gAgain').addEventListener('click', function () { if (gmode === 'space') spStart(); else start(); });
-    document.addEventListener('visibilitychange', function () { if (document.hidden && state === 'run') { state = 'paused'; draw(); } if (document.hidden && SP.state === 'run') { SP.state = 'paused'; spDraw(); } });
-    window.addEventListener('hashchange', function () { if (location.hash === '#games') { setTimeout(function () { fit(); if (state === 'run') state = 'paused'; if (SP.state === 'run') SP.state = 'paused'; if (gmode === 'space') spDraw(); else draw(); refreshLb(); }, 30); } else { if (state === 'run') state = 'paused'; if (SP.state === 'run') SP.state = 'paused'; } });
-    window.addEventListener('resize', function () { if (!gv.hidden) fit(); });
-    function flashMsg(t) { var m = $('gMsg'); m.textContent = t; clearTimeout(flashMsg.t); flashMsg.t = setTimeout(function () { m.textContent = ''; }, 4500); }
-    $('gCopy').addEventListener('click', function () {
-      var t = 'ฉันได้ ' + curBest() + ' คะแนนใน ' + (gmode === 'space' ? 'SPACE DODGE' : 'KTXZ DASH') + ' มาลองเล่นสู้กันที่ https://ktxz-official.github.io/#games';
-      function ok() { flashMsg('คัดลอกแล้ว ส่งให้เพื่อนได้เลย'); }
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { flashMsg('คัดลอกไม่ได้ ลองใหม่'); }); else flashMsg('เครื่องนี้คัดลอกให้ไม่ได้');
-    });
-
-    // ---- game 2: SPACE DODGE ----
-    var gmode = 'dash';
-    var SP = { state: 'ready', x: W / 2, y: 400, tx: W / 2, ty: 400, sx: 0, sy: 0, ox: 0, oy: 0, t: 0, bonus: 0, score: 0, rocks: [], gems: [], sp: 0, gp: 4, best: 0, last: 0, raf: 0, overAt: 0, bg: [], flash: 0, drag: false };
-    try { SP.best = +localStorage.getItem('ktxzSpaceBest') || 0; } catch (e) {}
-    for (var si = 0; si < 50; si++) SP.bg.push({ x: Math.random() * W, y: Math.random() * H, s: 0.6 + Math.random() * 1.6, v: 20 + Math.random() * 60 });
-    function curCol() { return gmode === 'space' ? 'scores_space' : 'scores'; }
-    function curBest() { return gmode === 'space' ? SP.best : best; }
-    function spReset() { SP.x = SP.tx = W / 2; SP.y = SP.ty = 400; SP.t = 0; SP.bonus = 0; SP.score = 0; SP.rocks = []; SP.gems = []; SP.sp = 0.4; SP.gp = 4; $('gScore').textContent = 0; }
-    function spStart() { spReset(); SP.state = 'run'; $('gStatus').textContent = 'กำลังเล่น'; SP.last = performance.now(); cancelAnimationFrame(SP.raf); spLoop(); }
-    function spOver() {
-      SP.state = 'over'; SP.overAt = performance.now(); SP.flash = 1;
-      var fin = Math.min(MAXSCORE, SP.score);
-      if (fin > SP.best) { SP.best = fin; try { localStorage.setItem('ktxzSpaceBest', String(fin)); } catch (e) {} $('gBest').textContent = fin; }
-      $('gStatus').textContent = 'จบเกม ' + fin + ' คะแนน';
-      submitScore(fin, 'scores_space');
-      spDraw();
+    function buy(frac) {
+      var p = price(), amt = S.cash * frac; if (amt < p * 0.01) return;
+      var n = Math.floor(amt / p * 100) / 100; if (n <= 0) return;
+      S.sh = Math.round((S.sh + n) * 100) / 100; S.cash = Math.round((S.cash - n * p) * 100) / 100; save(); cloudSoon(); render(); msg('ซื้อ ' + fmt(n, 2) + ' หุ้น ที่ราคา ' + fmt(p));
     }
-    function spLoop() {
-      if (gv.hidden || gmode !== 'space') { if (SP.state === 'run') SP.state = 'paused'; return; }
-      if (SP.state !== 'run') { spDraw(); return; }
-      var now = performance.now(), dt = Math.min(0.033, (now - SP.last) / 1000); SP.last = now;
-      spStep(dt); spDraw();
-      if (SP.state === 'run') SP.raf = requestAnimationFrame(spLoop);
+    function sell(frac) {
+      var p = price(), n = frac >= 1 ? S.sh : Math.floor(S.sh * frac * 100) / 100; if (n <= 0) return;
+      S.sh = Math.round((S.sh - n) * 100) / 100; S.cash = Math.round((S.cash + n * p) * 100) / 100; save(); cloudSoon(); render(); msg('ขาย ' + fmt(n, 2) + ' หุ้น ที่ราคา ' + fmt(p));
     }
-    function spStep(dt) {
-      SP.t += dt; SP.score = Math.floor(SP.t * 10) + SP.bonus; $('gScore').textContent = SP.score;
-      var k = Math.min(1, dt * 18); SP.x += (SP.tx - SP.x) * k; SP.y += (SP.ty - SP.y) * k;
-      var diff = Math.min(2.4, 1 + SP.t * 0.02);
-      SP.sp -= dt; if (SP.sp <= 0) { SP.sp = Math.max(0.2, 0.75 - SP.t * 0.008) * (0.7 + Math.random() * 0.6); var r = 10 + Math.random() * 16, pts = [], n = 8, j; for (j = 0; j < n; j++) pts.push(0.75 + Math.random() * 0.35); SP.rocks.push({ x: 10 + Math.random() * (W - 20), y: -30, r: r, vy: (110 + Math.random() * 90) * diff, vx: (Math.random() - 0.5) * 50, a: 0, va: (Math.random() - 0.5) * 3, p: pts }); }
-      SP.gp -= dt; if (SP.gp <= 0) { SP.gp = 5 + Math.random() * 4; SP.gems.push({ x: 20 + Math.random() * (W - 40), y: -20, vy: 130 }); }
-      var i, o, dx, dy;
-      for (i = SP.rocks.length - 1; i >= 0; i--) {
-        o = SP.rocks[i]; o.y += o.vy * dt; o.x += o.vx * dt; o.a += o.va * dt;
-        if (o.y > H + 40 || o.x < -50 || o.x > W + 50) { SP.rocks.splice(i, 1); continue; }
-        dx = o.x - SP.x; dy = o.y - SP.y;
-        if (dx * dx + dy * dy < Math.pow(o.r * 0.82 + 9, 2)) { spOver(); return; }
-      }
-      for (i = SP.gems.length - 1; i >= 0; i--) {
-        o = SP.gems[i]; o.y += o.vy * dt;
-        if (o.y > H + 20) { SP.gems.splice(i, 1); continue; }
-        dx = o.x - SP.x; dy = o.y - SP.y;
-        if (dx * dx + dy * dy < 26 * 26) { SP.gems.splice(i, 1); SP.bonus += 25; }
-      }
-      SP.bg.forEach(function (s) { s.y += s.v * dt * diff; if (s.y > H) { s.y = 0; s.x = Math.random() * W; } });
-    }
-    function spDraw() {
-      g.setTransform(scale, 0, 0, scale, 0, 0);
-      var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#02050f'); bg.addColorStop(1, '#0b1d44');
-      g.fillStyle = bg; g.fillRect(0, 0, W, H);
-      g.fillStyle = 'rgba(190,220,255,0.75)'; SP.bg.forEach(function (s) { g.fillRect(s.x, s.y, s.s, s.s * (SP.state === 'run' ? 2.4 : 1)); });
-      SP.rocks.forEach(function (o) {
-        g.save(); g.translate(o.x, o.y); g.rotate(o.a); g.beginPath();
-        for (var j = 0; j < o.p.length; j++) { var an = j / o.p.length * 6.283, rr = o.r * o.p[j]; g[j ? 'lineTo' : 'moveTo'](Math.cos(an) * rr, Math.sin(an) * rr); }
-        g.closePath(); g.fillStyle = '#4b5a7c'; g.fill(); g.strokeStyle = '#8aa0d0'; g.lineWidth = 1.5; g.stroke(); g.restore();
-      });
-      SP.gems.forEach(function (o) { g.fillStyle = 'rgba(61,255,255,0.25)'; g.beginPath(); g.arc(o.x, o.y, 15, 0, 6.283); g.fill(); g.fillStyle = '#3dffff'; g.beginPath(); g.moveTo(o.x, o.y - 10); g.lineTo(o.x + 7, o.y); g.lineTo(o.x, o.y + 10); g.lineTo(o.x - 7, o.y); g.closePath(); g.fill(); });
-      var fl = 6 + Math.random() * 6;
-      g.fillStyle = '#ff9d3d'; g.beginPath(); g.moveTo(SP.x - 5, SP.y + 10); g.lineTo(SP.x, SP.y + 10 + fl + 4); g.lineTo(SP.x + 5, SP.y + 10); g.closePath(); g.fill();
-      g.fillStyle = 'rgba(61,165,255,0.25)'; g.beginPath(); g.arc(SP.x, SP.y, 20, 0, 6.283); g.fill();
-      g.fillStyle = '#3da5ff'; g.beginPath(); g.moveTo(SP.x, SP.y - 16); g.lineTo(SP.x + 13, SP.y + 12); g.lineTo(SP.x, SP.y + 6); g.lineTo(SP.x - 13, SP.y + 12); g.closePath(); g.fill();
-      g.fillStyle = '#e8f4ff'; g.beginPath(); g.arc(SP.x, SP.y - 2, 3, 0, 6.283); g.fill();
-      g.textAlign = 'center'; g.fillStyle = '#e8eefc'; g.font = '700 34px ' + font; g.fillText(String(SP.score), W / 2, 56);
-      if (SP.state !== 'run') {
-        g.fillStyle = 'rgba(2,6,16,0.62)'; g.fillRect(0, 0, W, H); g.fillStyle = '#7fd0ff'; g.font = '700 28px ' + font;
-        if (SP.state === 'ready') { g.fillText('SPACE DODGE', W / 2, 180); g.fillStyle = '#e8eefc'; g.font = '600 17px ' + font; g.fillText('ลากนิ้วเพื่อบังคับยาน หลบอุกกาบาต', W / 2, 222); g.fillText('เก็บเพชรฟ้าได้ +25', W / 2, 250); g.fillText('แตะเพื่อเริ่ม', W / 2, 292); }
-        else if (SP.state === 'paused') { g.fillText('พักเกม', W / 2, 200); g.fillStyle = '#e8eefc'; g.font = '600 18px ' + font; g.fillText('แตะเพื่อเล่นต่อ', W / 2, 238); }
-        else { g.fillText('จบเกม', W / 2, 170); g.fillStyle = '#e8eefc'; g.font = '700 44px ' + font; g.fillText(String(Math.min(MAXSCORE, SP.score)), W / 2, 226); g.font = '600 16px ' + font; g.fillStyle = '#8fa0c7'; g.fillText('สูงสุดในเครื่อง ' + SP.best, W / 2, 262); g.fillStyle = '#e8eefc'; g.fillText('แตะเพื่อเล่นใหม่', W / 2, 300); }
-      }
-    }
-    cv.addEventListener('pointerdown', function (e) {
-      if (gmode !== 'space') return; e.preventDefault();
-      if (SP.state === 'ready' || SP.state === 'over') { if (SP.state === 'over' && performance.now() - SP.overAt < 450) return; spStart(); }
-      else if (SP.state === 'paused') { SP.state = 'run'; SP.last = performance.now(); spLoop(); }
-      var rc = cv.getBoundingClientRect(); SP.drag = true; SP.sx = (e.clientX - rc.left) * W / rc.width; SP.sy = (e.clientY - rc.top) * H / rc.height; SP.ox = SP.tx; SP.oy = SP.ty;
-      try { cv.setPointerCapture(e.pointerId); } catch (x) {}
-    });
-    cv.addEventListener('pointermove', function (e) {
-      if (gmode !== 'space' || !SP.drag) return; e.preventDefault();
-      var rc = cv.getBoundingClientRect(), px = (e.clientX - rc.left) * W / rc.width, py2 = (e.clientY - rc.top) * H / rc.height;
-      SP.tx = Math.max(16, Math.min(W - 16, SP.ox + (px - SP.sx))); SP.ty = Math.max(110, Math.min(H - 24, SP.oy + (py2 - SP.sy)));
-    });
-    function spUp() { SP.drag = false; }
-    cv.addEventListener('pointerup', spUp); cv.addEventListener('pointercancel', spUp);
-    function selectGame(m) {
-      if (m === gmode) return;
-      if (state === 'run') state = 'paused'; if (SP.state === 'run') SP.state = 'paused';
-      gmode = m;
-      $('gSelDash').setAttribute('aria-pressed', m === 'dash' ? 'true' : 'false'); $('gSelSpace').setAttribute('aria-pressed', m === 'space' ? 'true' : 'false');
-      $('gTitle').textContent = m === 'space' ? 'เกม: SPACE DODGE' : 'เกม: KTXZ DASH';
-      $('gHow').textContent = m === 'space' ? 'ลากนิ้วบนจอเพื่อบังคับยาน (ยานเคลื่อนตามนิ้วโดยไม่ต้องแตะตรงตัวยาน) หลบอุกกาบาต เก็บเพชรฟ้าเพื่อได้คะแนนเพิ่ม' : 'แตะหน้าจอเพื่อกระโดด แตะอีกครั้งกลางอากาศเพื่อกระโดดสองชั้น หลบสิ่งกีดขวางให้ได้นานที่สุด';
-      $('gBest').textContent = curBest(); $('gScore').textContent = m === 'space' ? SP.score : score; $('gStatus').textContent = 'พร้อมเล่น';
-      $('gLbT').textContent = m === 'space' ? 'อันดับรวม SPACE DODGE 20 อันดับแรก' : 'อันดับรวม KTXZ DASH 20 อันดับแรก';
-      if (m === 'space') spDraw(); else draw();
-      showAuth(); refreshLb();
-    }
-    $('gSelDash').addEventListener('click', function () { selectGame('dash'); });
-    $('gSelSpace').addEventListener('click', function () { selectGame('space'); });
-
-    // ---- login + leaderboard (Firebase) ----
-    var fb = null, user = null, cb = { scores: null, scores_space: null }, uname = '', mode = 'in', loading = null;
-    function amsg(t, keep) { var m = $('gAuthMsg'); m.textContent = t || ''; clearTimeout(amsg.t); if (t && !keep) amsg.t = setTimeout(function () { m.textContent = ''; }, 7000); }
+    $('stB1').addEventListener('click', function () { buy(0.25); }); $('stB2').addEventListener('click', function () { buy(1); });
+    $('stS1').addEventListener('click', function () { sell(0.25); }); $('stS2').addEventListener('click', function () { sell(1); });
+    $('stPause').addEventListener('click', function () { S.paused = !S.paused; save(); render(); run(); });
+    $('stReset').addEventListener('click', function () { S = { hist: [100], cash: START, sh: 0, ups: 0, dns: 0, paused: false }; save(); cloudSoon(); render(); run(); msg('เริ่มใหม่แล้ว ได้เงินจำลอง 1,000'); });
+    $('backStock').addEventListener('click', function () { location.hash = 'platforms'; });
+    function run() { clearInterval(timer); timer = 0; if (!sv.hidden && !document.hidden && !S.paused) timer = setInterval(tick, 1000); }
+    window.addEventListener('hashchange', function () { setTimeout(function () { if (!sv.hidden) fit(); run(); }, 30); });
+    document.addEventListener('visibilitychange', run);
+    window.addEventListener('resize', function () { if (!sv.hidden) fit(); });
+    if (window.ResizeObserver) { try { new ResizeObserver(function () { fit(); }).observe(cv); } catch (e) {} }
+    fit(); run();
+    // ---- login + cloud save + leaderboard (Firebase) ----
+    var FB_CONFIG = {
+      apiKey: "AIzaSyDfvoUJtuqhoZCsDtVEmRDYsEQvOCuutpc",
+      authDomain: "ktxz-site.firebaseapp.com",
+      projectId: "ktxz-site",
+      storageBucket: "ktxz-site.firebasestorage.app",
+      messagingSenderId: "1067279199430",
+      appId: "1:1067279199430:web:12f517912261d708093bc7"
+    };
+    var FB_VER = '10.14.1', fb = null, loading = null, user = null, uname = '', amode = 'in', syncing = false, dirty = false, lastCloud = 0, cloudT = 0;
+    function amsg(t, keep) { var m = $('stAuthMsg'); m.textContent = t || ''; clearTimeout(amsg.t); if (t && !keep) amsg.t = setTimeout(function () { m.textContent = ''; }, 7000); }
     function errText(e) {
       var c = e && e.code || '';
-      var map = { 'auth/invalid-credential': 'อีเมลหรือรหัสผ่านไม่ถูกต้อง', 'auth/wrong-password': 'อีเมลหรือรหัสผ่านไม่ถูกต้อง', 'auth/user-not-found': 'อีเมลหรือรหัสผ่านไม่ถูกต้อง', 'auth/invalid-email': 'รูปแบบอีเมลไม่ถูกต้อง', 'auth/email-already-in-use': 'อีเมลนี้สมัครไว้แล้ว ลองเข้าสู่ระบบแทน', 'auth/weak-password': 'รหัสผ่านสั้นไป ต้องอย่างน้อย 6 ตัว', 'auth/too-many-requests': 'ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่', 'auth/network-request-failed': 'เน็ตมีปัญหา ลองใหม่', 'auth/operation-not-allowed': 'ยังไม่ได้เปิดใช้วิธีเข้าสู่ระบบนี้ในตั้งค่าเจ้าของเว็บ', 'auth/popup-closed-by-user': 'ปิดหน้าต่างเข้าสู่ระบบก่อนเสร็จ', 'auth/cancelled-popup-request': 'ปิดหน้าต่างเข้าสู่ระบบก่อนเสร็จ', 'auth/unauthorized-domain': 'โดเมนเว็บยังไม่ได้เพิ่มในตั้งค่าเจ้าของเว็บ', 'permission-denied': 'ไม่มีสิทธิ์บันทึก (กฎฐานข้อมูลยังไม่ได้ตั้งค่า)' };
+      var map = { 'auth/invalid-credential': 'อีเมลหรือรหัสผ่านไม่ถูกต้อง', 'auth/wrong-password': 'อีเมลหรือรหัสผ่านไม่ถูกต้อง', 'auth/user-not-found': 'อีเมลหรือรหัสผ่านไม่ถูกต้อง', 'auth/invalid-email': 'รูปแบบอีเมลไม่ถูกต้อง', 'auth/email-already-in-use': 'อีเมลนี้สมัครไว้แล้ว ลองเข้าสู่ระบบแทน', 'auth/weak-password': 'รหัสผ่านสั้นไป ต้องอย่างน้อย 6 ตัว', 'auth/too-many-requests': 'ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่', 'auth/network-request-failed': 'เน็ตมีปัญหา ลองใหม่', 'auth/operation-not-allowed': 'ยังไม่ได้เปิดวิธีเข้าสู่ระบบนี้ในตั้งค่าเจ้าของเว็บ', 'permission-denied': 'ไม่มีสิทธิ์บันทึก (กฎฐานข้อมูลยังไม่ได้ตั้งค่า)', 'unavailable': 'เชื่อมต่อฐานข้อมูลไม่ได้ ลองใหม่' };
       return map[c] || ('เกิดข้อผิดพลาด ' + (c || (e && e.message) || ''));
     }
     function loadFb() {
-      if (!FB_CONFIG) return Promise.resolve(null);
       if (fb) return Promise.resolve(fb);
       if (loading) return loading;
       var base = 'https://www.gstatic.com/firebasejs/' + FB_VER + '/';
       loading = Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]).then(function (m) {
         var app = m[0].initializeApp(FB_CONFIG);
-        fb = { app: m[0], auth: m[1], fs: m[2], a: m[1].getAuth(app), db: m[2].getFirestore(app) };
+        fb = { auth: m[1], fs: m[2], a: m[1].getAuth(app), db: m[2].getFirestore(app) };
         fb.auth.onAuthStateChanged(fb.a, onUser);
         return fb;
-      }).catch(function (e) { loading = null; amsg('โหลดระบบล็อกอินไม่ได้ ต้องต่อเน็ต แล้วลองใหม่', true); try { console.error(e); } catch (x) {} return null; });
+      }).catch(function (e) { loading = null; amsg('โหลดระบบบัญชีไม่ได้ ต้องต่อเน็ต แล้วลองใหม่', true); try { console.error(e); } catch (x) {} return null; });
       return loading;
     }
-    function showAuth() {
-      $('gOut').hidden = !!user; $('gIn').hidden = !user;
-      if (user) { $('gUser').textContent = uname || user.email || ''; $('gCloud').textContent = cb[curCol()] == null ? '-' : cb[curCol()]; }
-    }
+    function showAuth() { $('stOut').hidden = !!user; $('stIn').hidden = !user; if (user) $('stUser').textContent = uname || user.email || ''; }
+    function totalNow() { return Math.round((S.cash + S.sh * price()) * 100) / 100; }
     function onUser(u) {
-      user = u; cb.scores = null; cb.scores_space = null; uname = u ? (u.displayName || '') : '';
-      showAuth();
+      user = u; uname = u ? (u.displayName || '') : ''; showAuth();
       if (!u) { refreshLb(); return; }
-      var cols = ['scores', 'scores_space'];
-      Promise.all(cols.map(function (c) { return fb.fs.getDoc(fb.fs.doc(fb.db, c, u.uid)); })).then(function (ds) {
-        ds.forEach(function (d, i) { if (d.exists()) { cb[cols[i]] = d.data().best || 0; if (d.data().name) uname = d.data().name; } });
-        showAuth();
-        if (best > (cb.scores || 0)) submitScore(best, 'scores');
-        if (SP.best > (cb.scores_space || 0)) submitScore(SP.best, 'scores_space');
-        refreshLb();
-      }).catch(function (e) { amsg(errText(e)); });
+      $('stSync').textContent = 'กำลังโหลดข้อมูลจากบัญชี';
+      fb.fs.getDoc(fb.fs.doc(fb.db, 'users', u.uid)).then(function (d) {
+        if (d.exists() && isFinite(d.data().cash) && isFinite(d.data().sh) && isFinite(d.data().price)) {
+          var v = d.data(); S.hist = [v.price]; S.cash = v.cash; S.sh = v.sh; S.ups = v.ups || 0; S.dns = v.dns || 0; save(); render();
+          $('stSync').textContent = 'โหลดข้อมูลจากบัญชีแล้ว ข้อมูลใหม่จะบันทึกอัตโนมัติ'; msg('โหลดเงินและหุ้นจากบัญชีแล้ว');
+          lastCloud = Date.now(); refreshLb();
+        } else { cloudSave(true); }
+      }).catch(function (e) { $('stSync').textContent = 'โหลดข้อมูลบัญชีไม่ได้'; amsg(errText(e)); });
     }
-    function submitScore(fin, col) {
-      col = col || 'scores';
-      if (!fb || !user || fin <= 0) return;
-      if (cb[col] != null && fin <= cb[col]) return;
-      var name = (uname || user.displayName || 'ผู้เล่น').slice(0, 16);
-      fb.fs.setDoc(fb.fs.doc(fb.db, col, user.uid), { name: name, best: fin, updatedAt: fb.fs.serverTimestamp() }).then(function () {
-        cb[col] = fin; showAuth(); flashMsg('บันทึกคะแนน ' + fin + ' ลงอันดับรวมแล้ว'); refreshLb();
-      }).catch(function (e) { flashMsg('บันทึกลงอันดับไม่ได้: ' + errText(e)); });
+    function cloudSave(force) {
+      if (!fb || !user) return;
+      if (!force && !dirty) return;
+      dirty = false; lastCloud = Date.now();
+      var p = price(), tot = totalNow(), name = (uname || user.displayName || 'ผู้เล่น').slice(0, 16), ts = fb.fs.serverTimestamp();
+      Promise.all([
+        fb.fs.setDoc(fb.fs.doc(fb.db, 'users', user.uid), { price: p, cash: S.cash, sh: S.sh, ups: S.ups, dns: S.dns, updatedAt: ts }),
+        fb.fs.setDoc(fb.fs.doc(fb.db, 'board', user.uid), { name: name, total: tot, updatedAt: ts })
+      ]).then(function () { $('stSync').textContent = 'บันทึกในบัญชีแล้ว'; refreshLb(); }).catch(function (e) { dirty = true; $('stSync').textContent = 'บันทึกในบัญชีไม่ได้ ' + errText(e); });
     }
+    function cloudSoon() { dirty = true; if (!user) return; clearTimeout(cloudT); cloudT = setTimeout(function () { cloudSave(false); }, 2500); }
+    setInterval(function () { if (user && dirty === false && Date.now() - lastCloud > 300000 && !sv.hidden && !document.hidden) { dirty = true; cloudSave(false); } }, 60000);
     function refreshLb() {
-      var ol = $('gLb');
-      if (!FB_CONFIG) { ol.innerHTML = '<li class="gm-empty">ระบบอันดับรวมกำลังเตรียม ตอนนี้เก็บคะแนนสูงสุดในเครื่องก่อน</li>'; return; }
+      var ol = $('stLb');
       loadFb().then(function (f) {
-        if (!f) { ol.innerHTML = '<li class="gm-empty">โหลดอันดับไม่ได้ ต้องต่อเน็ต</li>'; return; }
-        var q = f.fs.query(f.fs.collection(f.db, curCol()), f.fs.orderBy('best', 'desc'), f.fs.limit(20));
+        if (!f) { ol.innerHTML = '<li class="st-empty">โหลดอันดับไม่ได้ ต้องต่อเน็ต</li>'; return; }
+        var q = f.fs.query(f.fs.collection(f.db, 'board'), f.fs.orderBy('total', 'desc'), f.fs.limit(20));
         return f.fs.getDocs(q).then(function (snap) {
           ol.innerHTML = '';
-          if (snap.empty) { ol.innerHTML = '<li class="gm-empty">ยังไม่มีใครในอันดับ เป็นคนแรกเลย</li>'; return; }
+          if (snap.empty) { ol.innerHTML = '<li class="st-empty">ยังไม่มีใครในอันดับ เป็นคนแรกเลย</li>'; return; }
           var i = 0;
           snap.forEach(function (d) {
             i++; var v = d.data(), li = document.createElement('li'), a = document.createElement('b'), n = document.createElement('span'), s = document.createElement('span');
-            a.className = 'rk'; a.textContent = i; n.className = 'nm'; n.textContent = v.name || 'ผู้เล่น'; s.className = 'sc'; s.textContent = v.best;
+            a.className = 'rk'; a.textContent = i; n.className = 'nm'; n.textContent = v.name || 'ผู้เล่น'; s.className = 'sc'; s.textContent = fmt(v.total);
             if (user && d.id === user.uid) li.className = 'me';
             li.appendChild(a); li.appendChild(n); li.appendChild(s); ol.appendChild(li);
           });
         });
-      }).catch(function (e) { ol.innerHTML = '<li class="gm-empty">โหลดอันดับไม่ได้: ' + errText(e) + '</li>'; });
+      }).catch(function (e) { ol.innerHTML = '<li class="st-empty">โหลดอันดับไม่ได้: ' + errText(e) + '</li>'; });
     }
-    function setMode(m) {
-      mode = m;
-      $('gTabIn').setAttribute('aria-pressed', m === 'in' ? 'true' : 'false'); $('gTabUp').setAttribute('aria-pressed', m === 'up' ? 'true' : 'false');
-      $('gName').hidden = m !== 'up'; $('gSubmit').textContent = m === 'up' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
-      $('gPass').setAttribute('autocomplete', m === 'up' ? 'new-password' : 'current-password'); $('gForgot').hidden = m === 'up';
+    function setAmode(m) {
+      amode = m; $('stTabIn').setAttribute('aria-pressed', m === 'in' ? 'true' : 'false'); $('stTabUp').setAttribute('aria-pressed', m === 'up' ? 'true' : 'false');
+      $('stName').hidden = m !== 'up'; $('stSubmit').textContent = m === 'up' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+      $('stPass').setAttribute('autocomplete', m === 'up' ? 'new-password' : 'current-password'); $('stForgot').hidden = m === 'up';
     }
-    $('gTabIn').addEventListener('click', function () { setMode('in'); });
-    $('gTabUp').addEventListener('click', function () { setMode('up'); });
-    function needCfg() { if (!FB_CONFIG) { amsg('ระบบล็อกอินกำลังเตรียม ยังใช้ไม่ได้ในตอนนี้ เล่นเกมเก็บคะแนนในเครื่องไปก่อนได้เลย'); return true; } return false; }
-    $('gForm').addEventListener('submit', function (e) {
-      e.preventDefault(); if (needCfg()) return;
-      var mail = $('gMail').value.trim(), pass = $('gPass').value, name = $('gName').value.trim();
+    $('stTabIn').addEventListener('click', function () { setAmode('in'); });
+    $('stTabUp').addEventListener('click', function () { setAmode('up'); });
+    $('stForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var mail = $('stMail').value.trim(), pass = $('stPass').value, name = $('stName').value.trim();
       if (!mail || !pass) { amsg('กรอกอีเมลและรหัสผ่านก่อน'); return; }
-      if (mode === 'up' && !name) { amsg('ใส่ชื่อที่จะแสดงในอันดับก่อน'); return; }
-      $('gSubmit').disabled = true; amsg('กำลังดำเนินการ', true);
+      if (amode === 'up' && !name) { amsg('ใส่ชื่อที่จะแสดงในอันดับก่อน'); return; }
+      $('stSubmit').disabled = true; amsg('กำลังดำเนินการ', true);
       loadFb().then(function (f) {
         if (!f) return;
-        if (mode === 'up') { uname = name; return f.auth.createUserWithEmailAndPassword(f.a, mail, pass).then(function (c) { return f.auth.updateProfile(c.user, { displayName: name }).then(function () { uname = name; onUser(f.a.currentUser); }); }); }
+        if (amode === 'up') { uname = name; return f.auth.createUserWithEmailAndPassword(f.a, mail, pass).then(function (c) { return f.auth.updateProfile(c.user, { displayName: name }).then(function () { uname = name; onUser(f.a.currentUser); }); }); }
         return f.auth.signInWithEmailAndPassword(f.a, mail, pass);
-      }).then(function () { amsg(''); $('gPass').value = ''; }).catch(function (e2) { amsg(errText(e2)); }).then(function () { $('gSubmit').disabled = false; });
+      }).then(function () { amsg(''); $('stPass').value = ''; }).catch(function (e2) { amsg(errText(e2)); }).then(function () { $('stSubmit').disabled = false; });
     });
-    $('gGoogle').addEventListener('click', function () {
-      if (needCfg()) return; amsg('กำลังเปิดหน้าต่าง Google', true);
-      loadFb().then(function (f) { if (!f) return; return f.auth.signInWithPopup(f.a, new f.auth.GoogleAuthProvider()).then(function () { amsg(''); }); }).catch(function (e) { amsg(errText(e)); });
-    });
-    $('gForgot').addEventListener('click', function () {
-      if (needCfg()) return; var mail = $('gMail').value.trim(); if (!mail) { amsg('ใส่อีเมลก่อน แล้วกดลืมรหัสผ่านอีกครั้ง'); return; }
+    $('stForgot').addEventListener('click', function () {
+      var mail = $('stMail').value.trim(); if (!mail) { amsg('ใส่อีเมลก่อน แล้วกดลืมรหัสผ่านอีกครั้ง'); return; }
       loadFb().then(function (f) { if (!f) return; return f.auth.sendPasswordResetEmail(f.a, mail).then(function () { amsg('ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่อีเมลแล้ว (ดูในจดหมายขยะด้วย)'); }); }).catch(function (e) { amsg(errText(e)); });
     });
-    $('gLogout').addEventListener('click', function () { if (fb) fb.auth.signOut(fb.a); });
-    $('gRefresh').addEventListener('click', refreshLb);
-    $('backGames').addEventListener('click', function () { location.hash = 'platforms'; });
-    setMode('in');
-    if (FB_CONFIG) loadFb();
-    if (window.ResizeObserver) { try { new ResizeObserver(function () { fit(); }).observe(cv); } catch (e) {} }
-    fit(); refreshLb();
+    $('stLogout').addEventListener('click', function () { if (user) { clearTimeout(cloudT); cloudSave(true); } if (fb) fb.auth.signOut(fb.a); });
+    $('stRefresh').addEventListener('click', refreshLb);
+    document.addEventListener('visibilitychange', function () { if (document.hidden && user && dirty) cloudSave(false); });
+    window.addEventListener('pagehide', function () { if (user && dirty) cloudSave(false); });
+    setAmode('in');
+    loadFb(); refreshLb();
   })();
 
   // ---- share / copy / QR / install ----
