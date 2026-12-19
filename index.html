@@ -592,7 +592,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     <p class="addhint">อยากได้ไอคอนบนหน้าจอมือถือ: กดเมนู ⋮ ของ Chrome แล้วเลือก &ldquo;เพิ่มลงในหน้าจอหลัก&rdquo; <i style="font-style:normal">(Add to Home screen, แอด ทู โฮม สกรีน)</i></p>
   </section>
 
-  <footer>จุดสีฟ้าบนแถบหน้าต่าง กดเพื่อย่อหรือขยายหน้าต่างได้<br><small style="opacity:.6">เวอร์ชันเว็บ 19-12 แยกชิ้นส่วน</small></footer>
+  <footer>จุดสีฟ้าบนแถบหน้าต่าง กดเพื่อย่อหรือขยายหน้าต่างได้<br><small style="opacity:.6">เวอร์ชันเว็บ 19-12 แยกชิ้นส่วน v2</small></footer>
 </div>
 
 <div class="wrap" id="view-cutout" hidden>
@@ -741,14 +741,17 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     <div class="empty" id="ptEmpty">ยังไม่ได้เลือกรูป กดปุ่ม &ldquo;เลือกรูปจากเครื่อง&rdquo; ด้านบน</div>
     <div id="ptMain" hidden>
       <div class="row">
-        <button class="sbtn" data-pt="wand" type="button" aria-pressed="true">แตะเลือกสี</button>
+        <button class="sbtn" data-pt="fg" type="button" aria-pressed="true">เขียว: ส่วนที่เอา</button>
+        <button class="sbtn" data-pt="bg" type="button" aria-pressed="false">แดง: ส่วนที่ไม่เอา</button>
+        <button class="sbtn" data-pt="wand" type="button" aria-pressed="false">แตะเลือกสี</button>
         <button class="sbtn" data-pt="add" type="button" aria-pressed="false">แปรงเพิ่ม</button>
         <button class="sbtn" data-pt="sub" type="button" aria-pressed="false">แปรงลบที่เลือก</button>
         <button class="sbtn" data-pt="pan" type="button" aria-pressed="false">เลื่อนดู</button>
       </div>
+      <span class="msg" style="text-align:left">วิธีที่แนะนำ: ระบายสีเขียวบนส่วนที่ต้องการ (เช่น ตา) แล้วระบายสีแดงบนส่วนอื่นรอบๆ ระบบจะตามเส้นขอบให้เอง ถ้ายังเกินหรือขาด ระบายเขียว/แดงเพิ่มตรงจุดนั้นได้เลย</span>
       <div class="row">
         <label class="sl">ความไวของแตะเลือกสี <input type="range" id="ptTol" min="2" max="100" value="24"></label>
-        <label class="sl">ขนาดแปรง <input type="range" id="ptBr" min="6" max="90" value="28"></label>
+        <label class="sl">ขนาดแปรง <input type="range" id="ptBr" min="6" max="90" value="20"></label>
         <label class="sl">ซูมภาพ <input type="range" id="ptZoom" min="100" max="600" value="100"></label>
         <label class="sl">ขอบนุ่มตอนตัด <input type="range" id="ptFeather" min="0" max="6" value="1"></label>
       </div>
@@ -759,7 +762,8 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
       <div class="row">
         <button class="sbtn" id="ptGrow" type="button">ขยายที่เลือก</button>
         <button class="sbtn" id="ptShrink" type="button">หดที่เลือก</button>
-        <button class="sbtn" id="ptClear" type="button">ล้างที่เลือก</button>
+        <button class="sbtn" id="ptFill" type="button">ปิดช่องในที่เลือก</button>
+        <button class="sbtn" id="ptClear" type="button">ล้างที่เลือก/เครื่องหมาย</button>
       </div>
       <div class="cutbox" id="ptBox"><div id="ptStage"><canvas id="ptCv" width="2" height="2"></canvas><canvas id="ptOv" width="2" height="2"></canvas></div></div>
       <p class="msg" id="ptInfo"></p>
@@ -2994,7 +2998,7 @@ function remuxFmp4(ab) {
   // ---- split picture into layers (PNG zip for Alight Motion) ----
   (function () {
     var $ = function (id) { return document.getElementById(id); };
-    var W = 0, H = 0, src = null, sel = null, ovd = null, layers = [], tool = 'wand', drag = null, busy = false;
+    var W = 0, H = 0, src = null, sel = null, lab = null, G = null, ovd = null, layers = [], tool = 'fg', drag = null, busy = false;
     var cv = $('ptCv'), ov = $('ptOv'), cx = cv.getContext('2d', { willReadFrequently: true }), ox = ov.getContext('2d');
     var stage = $('ptStage'), box = $('ptBox');
     function msg(t) { $('ptMsg').textContent = t || ''; }
@@ -3003,7 +3007,7 @@ function remuxFmp4(ab) {
     function setTool(t) {
       tool = t;
       Array.prototype.forEach.call(document.querySelectorAll('[data-pt]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-pt') === t ? 'true' : 'false'); });
-      stage.style.touchAction = (t === 'add' || t === 'sub') ? 'none' : 'auto';
+      stage.style.touchAction = (t === 'add' || t === 'sub' || t === 'fg' || t === 'bg') ? 'none' : 'auto';
     }
     Array.prototype.forEach.call(document.querySelectorAll('[data-pt]'), function (b) { b.addEventListener('click', function () { setTool(b.getAttribute('data-pt')); }); });
     $('ptZoom').addEventListener('input', applyZoom);
@@ -3022,7 +3026,7 @@ function remuxFmp4(ab) {
           W = Math.max(1, Math.round(im.naturalWidth * s)); H = Math.max(1, Math.round(im.naturalHeight * s));
           cv.width = ov.width = W; cv.height = ov.height = H;
           cx.clearRect(0, 0, W, H); cx.drawImage(im, 0, 0, W, H);
-          src = cx.getImageData(0, 0, W, H); sel = new Uint8Array(W * H); ovd = ox.createImageData(W, H);
+          src = cx.getImageData(0, 0, W, H); sel = new Uint8Array(W * H); lab = new Uint8Array(W * H); G = null; ovd = ox.createImageData(W, H);
           layers = []; ox.clearRect(0, 0, W, H);
           $('ptEmpty').hidden = true; $('ptMain').hidden = false; applyZoom(); renderList(); updateCount();
           msg('โหลดรูปแล้ว ขนาดทำงาน ' + W + '×' + H + (s < 1 ? ' (ย่อให้พอดีกับเครื่อง)' : ''));
@@ -3040,13 +3044,16 @@ function remuxFmp4(ab) {
       var d = ovd.data;
       for (var y = y0; y < y1; y++) for (var x = x0; x < x1; x++) {
         var i = y * W + x, p = i * 4;
-        if (sel[i]) { d[p] = 40; d[p + 1] = 210; d[p + 2] = 255; d[p + 3] = 140; } else { d[p + 3] = 0; }
+        var lb = lab[i];
+        if (lb === 1) { d[p] = 30; d[p + 1] = 255; d[p + 2] = 90; d[p + 3] = 235; }
+        else if (lb === 2) { d[p] = 255; d[p + 1] = 50; d[p + 2] = 60; d[p + 3] = 235; }
+        else if (sel[i]) { d[p] = 40; d[p + 1] = 210; d[p + 2] = 255; d[p + 3] = 140; } else { d[p + 3] = 0; }
       }
       ox.putImageData(ovd, 0, 0, x0, y0, x1 - x0, y1 - y0);
     }
     function paintAll() { paintOv(0, 0, W, H); }
     function countSel() { var n = 0; for (var i = 0; i < sel.length; i++) if (sel[i]) n++; return n; }
-    function updateCount() { var n = src ? countSel() : 0; $('ptInfo').textContent = n ? 'เลือกไว้แล้ว ' + n.toLocaleString('en-US') + ' จุดภาพ ตั้งชื่อแล้วกด "ตัดเป็นเลเยอร์"' : 'ยังไม่ได้เลือกส่วนใด แตะที่ส่วนของรูป หรือใช้แปรงระบาย'; }
+    function updateCount() { var n = src ? countSel() : 0; $('ptInfo').textContent = n ? 'เลือกไว้แล้ว ' + n.toLocaleString('en-US') + ' จุดภาพ ตั้งชื่อแล้วกด "ตัดเป็นเลเยอร์"' : 'ยังไม่ได้เลือกส่วนใด ระบายเขียวบนส่วนที่เอา และแดงบนส่วนอื่นรอบๆ'; }
     function pt(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
 
     // magic wand
@@ -3073,7 +3080,7 @@ function remuxFmp4(ab) {
 
     // brush
     function brush(a, b) {
-      var rect = cv.getBoundingClientRect(), r = (+$('ptBr').value / 2) * (W / rect.width), add = tool === 'add', d = src.data;
+      var rect = cv.getBoundingClientRect(), r = (+$('ptBr').value / 2) * (W / rect.width), add = tool === 'add', seed = tool === 'fg' ? 1 : (tool === 'bg' ? 2 : 0), d = src.data;
       var dist = Math.hypot(b.x - a.x, b.y - a.y), steps = Math.max(1, Math.ceil(dist / Math.max(1, r * 0.5)));
       var minx = W, miny = H, maxx = 0, maxy = 0;
       for (var s = 0; s <= steps; s++) {
@@ -3082,7 +3089,8 @@ function remuxFmp4(ab) {
         for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
           var dx = x - cxp, dy = y - cyp; if (dx * dx + dy * dy > r * r) continue;
           var i = y * W + x;
-          if (add) { if (d[i * 4 + 3] >= 16) sel[i] = 255; } else sel[i] = 0;
+          if (seed) { if (d[i * 4 + 3] >= 16) lab[i] = seed; }
+          else if (add) { if (d[i * 4 + 3] >= 16) sel[i] = 255; } else sel[i] = 0;
         }
         if (x0 < minx) minx = x0; if (y0 < miny) miny = y0; if (x1 > maxx) maxx = x1; if (y1 > maxy) maxy = y1;
       }
@@ -3092,7 +3100,7 @@ function remuxFmp4(ab) {
     stage.addEventListener('pointerdown', function (e) {
       if (!src) return;
       if (drag && drag.tap) { drag.tap = false; return; }
-      if (tool === 'add' || tool === 'sub') {
+      if (tool === 'add' || tool === 'sub' || tool === 'fg' || tool === 'bg') {
         e.preventDefault(); try { stage.setPointerCapture(e.pointerId); } catch (x) {}
         var p = pt(e); drag = { last: p, id: e.pointerId }; brush(p, p);
       } else if (tool === 'wand') { drag = { tap: true, x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId }; }
@@ -3106,13 +3114,66 @@ function remuxFmp4(ab) {
       if (!drag || e.pointerId !== drag.id) return;
       var d = drag; drag = null;
       if (d.tap && e.type === 'pointerup' && Date.now() - d.t < 700) wandAt(pt(e));
-      else if (d.last) updateCount();
+      else if (d.last) { if (tool === 'fg' || tool === 'bg') runWs(); else updateCount(); }
     }
     stage.addEventListener('pointerup', endDrag);
-    stage.addEventListener('pointercancel', function (e) { if (drag && e.pointerId === drag.id) { var wasBrush = !!drag.last; drag = null; if (wasBrush) updateCount(); } });
+    stage.addEventListener('pointercancel', function (e) { if (drag && e.pointerId === drag.id) { var wasBrush = !!drag.last; drag = null; if (wasBrush) { if (tool === 'fg' || tool === 'bg') runWs(); else updateCount(); } } });
 
     // selection tools
-    $('ptClear').addEventListener('click', function () { if (!src) return; sel.fill(0); paintAll(); updateCount(); });
+    $('ptClear').addEventListener('click', function () { if (!src) return; sel.fill(0); lab.fill(0); paintAll(); updateCount(); });
+
+    // edge map + marker watershed: green/red scribbles -> selection that follows the outlines
+    function buildG() {
+      var d = src.data, N = W * H, Y = new Uint8Array(N), C = new Uint8Array(N), i, x, y;
+      for (i = 0; i < N; i++) { var p = i * 4; Y[i] = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8; C[i] = (d[p] - d[p + 2] + 255) >> 1; }
+      G = new Uint8Array(N);
+      function sob(A, i) {
+        var a1 = A[i - W - 1], a2 = A[i - W], a3 = A[i - W + 1], a4 = A[i - 1], a6 = A[i + 1], a7 = A[i + W - 1], a8 = A[i + W], a9 = A[i + W + 1];
+        var gx = (a3 + 2 * a6 + a9) - (a1 + 2 * a4 + a7), gy = (a7 + 2 * a8 + a9) - (a1 + 2 * a2 + a3);
+        return ((gx < 0 ? -gx : gx) + (gy < 0 ? -gy : gy)) >> 2;
+      }
+      for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) { i = y * W + x; var g1 = sob(Y, i), g2 = sob(C, i), g = g1 > g2 ? g1 : g2; G[i] = g > 255 ? 255 : g; }
+    }
+    function runWs() {
+      if (!src || busy) return;
+      var N = W * H, hasF = false, hasB = false, i;
+      for (i = 0; i < N; i++) { if (lab[i] === 1) hasF = true; else if (lab[i] === 2) hasB = true; if (hasF && hasB) break; }
+      if (!hasF) { updateCount(); return; }
+      if (!hasB) { msg('ระบายสีแดงบนส่วนอื่นรอบๆ ด้วย ระบบจะได้รู้ว่าขอบอยู่ตรงไหน'); sel.fill(0); paintAll(); updateCount(); return; }
+      busy = true; msg('กำลังคำนวณขอบ');
+      setTimeout(function () {
+        try {
+          if (!G) buildG();
+          var d = src.data, res = new Uint8Array(N), next = new Int32Array(N), head = new Int32Array(256).fill(-1), q, lv, p;
+          for (i = 0; i < N; i++) if (lab[i] && d[i * 4 + 3] >= 16) { res[i] = lab[i]; next[i] = head[0]; head[0] = i; }
+          for (lv = 0; lv < 256; lv++) {
+            while (head[lv] !== -1) {
+              p = head[lv]; head[lv] = next[p];
+              var L = res[p], px = p % W, nb, pr;
+              for (var k = 0; k < 4; k++) {
+                if (k === 0) { if (px === 0) continue; nb = p - 1; } else if (k === 1) { if (px === W - 1) continue; nb = p + 1; } else if (k === 2) { if (p < W) continue; nb = p - W; } else { if (p >= N - W) continue; nb = p + W; }
+                if (res[nb] || d[nb * 4 + 3] < 16) continue;
+                res[nb] = L; pr = G[nb] > lv ? G[nb] : lv; next[nb] = head[pr]; head[pr] = nb;
+              }
+            }
+          }
+          for (i = 0; i < N; i++) sel[i] = res[i] === 1 ? 255 : 0;
+          paintAll(); updateCount(); msg('เลือกตามขอบให้แล้ว ถ้ายังไม่ตรง ระบายเขียว/แดงเพิ่มตรงจุดนั้น');
+        } catch (e) { msg('คำนวณไม่สำเร็จ ลองรูปเล็กลง'); }
+        busy = false;
+      }, 30);
+    }
+    $('ptFill').addEventListener('click', function () {
+      if (!src) return;
+      var N = W * H, vis = new Uint8Array(N), st = new Int32Array(N), sp = 0, i, x, y;
+      function push(j) { if (!vis[j] && !sel[j]) { vis[j] = 1; st[sp++] = j; } }
+      for (x = 0; x < W; x++) { push(x); push((H - 1) * W + x); }
+      for (y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
+      while (sp) { i = st[--sp]; x = i % W; if (x > 0) push(i - 1); if (x < W - 1) push(i + 1); if (i >= W) push(i - W); if (i < N - W) push(i + W); }
+      var d = src.data, n = 0;
+      for (i = 0; i < N; i++) if (!vis[i] && !sel[i] && d[i * 4 + 3] >= 16) { sel[i] = 255; n++; }
+      paintAll(); updateCount(); msg(n ? 'ปิดช่องในที่เลือกแล้ว' : 'ไม่มีช่องที่ต้องปิด');
+    });
     function morph(grow) {
       if (!src) return;
       var n = new Uint8Array(sel), d = src.data;
@@ -3172,7 +3233,7 @@ function remuxFmp4(ab) {
             if (rem) { var na = Math.round(sa * (255 - a) / 255); ridx[j] = i; rdel[j] = sa - na; j++; sd[p + 3] = na; }
           }
           toLayer(out, name, rem ? { idx: ridx, del: rdel } : null).then(function (L) {
-            layers.push(L); sel.fill(0); paintAll(); if (rem) redraw(); $('ptName').value = ''; renderList(); updateCount(); msg('ตัดเลเยอร์ "' + name + '" แล้ว'); busy = false;
+            layers.push(L); sel.fill(0); lab.fill(0); paintAll(); if (rem) redraw(); $('ptName').value = ''; renderList(); updateCount(); msg('ตัดเลเยอร์ "' + name + '" แล้ว'); busy = false;
           }).catch(function () { busy = false; msg('ตัดไม่สำเร็จ หน่วยความจำอาจไม่พอ ลองรูปเล็กลง'); if (rem) { for (var k = 0; k < j; k++) { sd[ridx[k] * 4 + 3] = Math.min(255, sd[ridx[k] * 4 + 3] + rdel[k]); } redraw(); } });
         } catch (e) { busy = false; msg('ตัดไม่สำเร็จ ลองรูปเล็กลง'); }
       }, 20);
@@ -3250,7 +3311,7 @@ function remuxFmp4(ab) {
         saveBlob(z, 'ktxz_layers.zip'); msg('โหลด ktxz_layers.zip แล้ว (' + snap.length + ' ชิ้น) ดูที่โฟลเดอร์ดาวน์โหลด'); busy = false;
       }).catch(function () { busy = false; msg('รวม ZIP ไม่สำเร็จ ใช้ปุ่ม "โหลด" ทีละชิ้นแทน'); });
     });
-    setTool('wand');
+    setTool('fg');
   })();
 
   // ---- share / copy / QR / install ----
