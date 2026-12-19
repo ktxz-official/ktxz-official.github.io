@@ -498,6 +498,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   <button type="button" data-go="mp3">แปลงเป็น MP3</button>
   <button type="button" data-go="stock">กราฟหุ้นจำลอง</button>
   <button type="button" data-go="premium">พรีเมียม</button>
+  <button type="button" data-go="login">บัญชี (เข้าสู่ระบบ)</button>
   <button type="button" data-go="report">แจ้งปัญหา</button>
 </nav>
 
@@ -580,7 +581,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     <p class="addhint">อยากได้ไอคอนบนหน้าจอมือถือ: กดเมนู ⋮ ของ Chrome แล้วเลือก &ldquo;เพิ่มลงในหน้าจอหลัก&rdquo; <i style="font-style:normal">(Add to Home screen, แอด ทู โฮม สกรีน)</i></p>
   </section>
 
-  <footer>จุดสีฟ้าบนแถบหน้าต่าง กดเพื่อย่อหรือขยายหน้าต่างได้<br><small style="opacity:.6">เวอร์ชันเว็บ 19-12 ลบพื้นหลังเร็ว</small></footer>
+  <footer>จุดสีฟ้าบนแถบหน้าต่าง กดเพื่อย่อหรือขยายหน้าต่างได้<br><small style="opacity:.6">เวอร์ชันเว็บ 19-12 หน้าเข้าสู่ระบบ</small></footer>
 </div>
 
 <div class="wrap" id="view-cutout" hidden>
@@ -701,6 +702,19 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   </div>
 </div>
 
+<div class="wrap" id="view-login" hidden>
+  <header>
+    <button class="back" id="backLogin" type="button">&larr; หน้าแรก</button>
+    <h1>เข้าสู่ระบบ</h1>
+    <p class="tagline">สมัครหรือเข้าสู่ระบบเพื่อเซฟเงินในเกมหุ้นข้ามเครื่องและใช้พรีเมียม ถ้ายังไม่อยากสมัคร เข้าเว็บโดยไม่ล็อกอินได้เลย</p>
+  </header>
+  <div class="hud-label"><span>บัญชี KTXZ</span><b>ไม่บังคับ</b></div>
+  <div class="st">
+    <div id="acctSlotLogin"></div>
+    <div class="row"><button class="sbtn" id="loginSkip" type="button">เข้าเว็บโดยไม่ล็อกอิน</button></div>
+  </div>
+</div>
+
 <div class="wrap" id="view-stock" hidden>
   <header>
     <button class="back" id="backStock" type="button">&larr; หน้าแพลตฟอร์ม</button>
@@ -709,7 +723,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   </header>
   <div class="hud-label"><span>เล่นสนุก: หุ้นจำลอง KTXZ</span><b id="stState">กำลังวิ่ง</b></div>
   <div class="st">
-    <div class="st-box" id="stAcct">
+    <div id="acctSlotStock"><div class="st-box" id="stAcct">
       <div id="stOut">
         <b>บัญชี</b>
         <span class="st-sub">สมัครสมาชิกเพื่อให้เงินและหุ้นของคุณตามไปทุกเครื่อง และขึ้นอันดับรวม ไม่สมัครก็เล่นได้ตามปกติ</span>
@@ -732,7 +746,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
         <div class="row"><button class="sbtn" id="stLogout" type="button">ออกจากระบบ</button></div>
       </div>
       <p class="msg" id="stAuthMsg" role="status"></p>
-    </div>
+    </div></div>
     <div class="st-price"><span id="stPrice">100.00</span><small id="stChg">+0.00%</small></div>
     <canvas id="stCv" aria-label="กราฟราคาหุ้นจำลอง"></canvas>
     <div class="st-flip" id="stFlip">ขึ้น 0 ครั้ง · ลง 0 ครั้ง</div>
@@ -1016,6 +1030,9 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     // OWNER: add a new block at the TOP of this list each time you update the site.
     // type: 'add' = เพิ่ม, 'del' = เอาออก, 'chg' = ปรับปรุง. Change "id" so visitors see the red dot again.
     var UPDATES = [
+      { id: '2026-12-19c', date: '19 ธ.ค. 2569', items: [
+        ['add', 'แตะหน้าแรกแล้วไปหน้าเข้าสู่ระบบก่อน (กด "เข้าเว็บโดยไม่ล็อกอิน" เพื่อข้ามได้) และมีเมนู "บัญชี"']
+      ] },
       { id: '2026-12-19b', date: '19 ธ.ค. 2569', items: [
         ['add', 'ลบพื้นหลังเร็วขึ้น 3-4 เท่า (ค่าเริ่มต้นเป็นโหมดเร็ว) ถ้าอยากได้ขอบคมกว่าให้ติ๊ก "คมชัดสูง"']
       ] },
@@ -1194,6 +1211,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   var mp3v = document.getElementById('view-mp3');
   var stockv = document.getElementById('view-stock');
   var premv = document.getElementById('view-premium');
+  var loginv = document.getElementById('view-login');
   var logo = document.querySelector('.logo');
   var busy = false;
   var menuBtn = document.getElementById('menuBtn'), menuPanel = document.getElementById('menuPanel');
@@ -1215,8 +1233,8 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   function route() {
     var h = location.hash;
     var view;
-    view = h === '#platforms' ? 'plats' : (h === '#report' ? 'report' : (h === '#cutout' ? 'cut' : (h === '#enhance' ? 'enh' : (h === '#mp3' ? 'mp3' : (h === '#stock' ? 'stock' : (h === '#premium' ? 'prem' : 'home'))))));
-    var views = { home: home, plats: plats, report: rep3, cut: cutv, enh: enhv, mp3: mp3v, stock: stockv, prem: premv };
+    view = h === '#platforms' ? 'plats' : (h === '#report' ? 'report' : (h === '#cutout' ? 'cut' : (h === '#enhance' ? 'enh' : (h === '#mp3' ? 'mp3' : (h === '#stock' ? 'stock' : (h === '#premium' ? 'prem' : (h === '#login' ? 'login' : 'home')))))));
+    var views = { home: home, plats: plats, report: rep3, cut: cutv, enh: enhv, mp3: mp3v, stock: stockv, prem: premv, login: loginv };
     Object.keys(views).forEach(function (k) { views[k].hidden = k !== view; });
     var el = views[view];
     el.classList.remove('enter');
@@ -1224,9 +1242,10 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     el.classList.add('enter');
     window.scrollTo(0, 0);
     closeMenu();
+    (function () { var slot = document.getElementById(view === 'login' ? 'acctSlotLogin' : 'acctSlotStock'), box = document.getElementById('stAcct'); if (slot && box && box.parentNode !== slot) slot.appendChild(box); })();
     menuBtn.hidden = view === 'home';
     Array.prototype.forEach.call(menuPanel.querySelectorAll('button'), function (b) {
-      var go = b.getAttribute('data-go'), cur = view === 'home' ? '' : (view === 'plats' ? 'platforms' : (view === 'cut' ? 'cutout' : (view === 'enh' ? 'enhance' : (view === 'mp3' ? 'mp3' : (view === 'stock' ? 'stock' : (view === 'prem' ? 'premium' : 'report'))))));
+      var go = b.getAttribute('data-go'), cur = view === 'home' ? '' : (view === 'plats' ? 'platforms' : (view === 'cut' ? 'cutout' : (view === 'enh' ? 'enhance' : (view === 'mp3' ? 'mp3' : (view === 'stock' ? 'stock' : (view === 'prem' ? 'premium' : (view === 'login' ? 'login' : 'report')))))));
       if (go === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     busy = false;
@@ -1244,10 +1263,15 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     ], { duration: 800 + Math.random() * 500, easing: 'cubic-bezier(0.2,0.7,0.3,1)', fill: 'forwards' });
     a.onfinish = function () { el.remove(); };
   }
+  function afterHome() {
+    var K = window.KTXZ || {}, skip = false;
+    try { skip = sessionStorage.getItem('ktxzSkip') === '1'; } catch (e) {}
+    return (K.loggedIn || skip) ? 'platforms' : 'login';
+  }
   function enter() {
     if (busy) return;
     busy = true;
-    if (reduce) { location.hash = 'platforms'; return; }
+    if (reduce) { location.hash = afterHome(); return; }
     var letters = logo.querySelectorAll('span');
     var spots = [];
     for (var i = 0; i < letters.length; i++) {
@@ -1261,7 +1285,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
         spawn(q.left + q.width / 2 + (Math.random() - 0.5) * q.width * 0.6, q.top + q.height / 2 + (Math.random() - 0.5) * q.height * 0.6);
       }
     }
-    setTimeout(function () { location.hash = 'platforms'; }, 850);
+    setTimeout(function () { location.hash = afterHome(); }, 850);
   }
   home.addEventListener('click', enter);
   home.addEventListener('keydown', function (e) {
@@ -2826,6 +2850,11 @@ function remuxFmp4(ab) {
       }).catch(function () { K.until = 0; premUI(); });
     }
     function afterUser(u) {
+      K.loggedIn = !!u;
+      if (u && location.hash === '#login') {
+        var bk = ''; try { bk = sessionStorage.getItem('ktxzBack') || ''; sessionStorage.removeItem('ktxzBack'); } catch (e) {}
+        K.toast('เข้าสู่ระบบแล้ว'); location.hash = bk || 'platforms';
+      }
       if (!u) { K.until = 0; $('admBox').hidden = true; premUI(); return; }
       if (!fb) return;
       fb.fs.setDoc(fb.fs.doc(fb.db, 'profiles', u.uid), { email: (u.email || '').slice(0, 100), name: (uname || u.displayName || '').slice(0, 16), updatedAt: fb.fs.serverTimestamp() }).catch(function () {});
@@ -2870,7 +2899,9 @@ function remuxFmp4(ab) {
         if (user && uid === user.uid) { K.until = until; premUI(); }
       }).catch(function (er) { b.disabled = false; $('admMsg').textContent = 'ทำไม่สำเร็จ ' + errText(er); });
     });
-    $('premGoLogin').addEventListener('click', function () { location.hash = 'stock'; });
+    $('premGoLogin').addEventListener('click', function () { try { sessionStorage.setItem('ktxzBack', 'premium'); } catch (e) {} location.hash = 'login'; });
+    $('loginSkip').addEventListener('click', function () { try { sessionStorage.setItem('ktxzSkip', '1'); } catch (e) {} location.hash = 'platforms'; });
+    $('backLogin').addEventListener('click', function () { location.hash = ''; });
     $('premGoReport').addEventListener('click', function () { location.hash = 'report'; });
     $('backPrem').addEventListener('click', function () { location.hash = 'platforms'; });
     $('premRefresh').addEventListener('click', function () {
