@@ -579,7 +579,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     <p class="addhint">อยากได้ไอคอนบนหน้าจอมือถือ: กดเมนู ⋮ ของ Chrome แล้วเลือก &ldquo;เพิ่มลงในหน้าจอหลัก&rdquo; <i style="font-style:normal">(Add to Home screen, แอด ทู โฮม สกรีน)</i></p>
   </section>
 
-  <footer>จุดสีฟ้าบนแถบหน้าต่าง กดเพื่อย่อหรือขยายหน้าต่างได้<br><small style="opacity:.6">เวอร์ชันเว็บ 19-12 พรีเมียม</small></footer>
+  <footer>จุดสีฟ้าบนแถบหน้าต่าง กดเพื่อย่อหรือขยายหน้าต่างได้<br><small style="opacity:.6">เวอร์ชันเว็บ 19-12 ลบพื้นหลังเร็ว</small></footer>
 </div>
 
 <div class="wrap" id="view-cutout" hidden>
@@ -594,6 +594,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
       <label class="sbtn">เลือกรูปจากเครื่อง<input type="file" id="cutFile" accept="image/*"></label>
       <button class="sbtn" id="cutAuto" type="button">ลบพื้นหลัง</button>
       <button class="sbtn" id="cutQuick" type="button">ลบแบบเร็ว (ไม่ใช้เน็ต)</button>
+      <label class="sbtn" style="display:inline-flex;align-items:center;gap:8px"><input type="checkbox" id="cutSharp" style="display:inline;accent-color:#7fd0ff"> คมชัดสูง (ช้ากว่า 3-4 เท่า)</label>
     </div>
     <p class="msg" id="cutMsg" role="status"></p>
     <div class="empty" id="cutEmpty">ยังไม่ได้เลือกรูป กดปุ่ม &ldquo;เลือกรูปจากเครื่อง&rdquo; ด้านบน</div>
@@ -1014,6 +1015,9 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     // OWNER: add a new block at the TOP of this list each time you update the site.
     // type: 'add' = เพิ่ม, 'del' = เอาออก, 'chg' = ปรับปรุง. Change "id" so visitors see the red dot again.
     var UPDATES = [
+      { id: '2026-12-19b', date: '19 ธ.ค. 2569', items: [
+        ['add', 'ลบพื้นหลังเร็วขึ้น 3-4 เท่า (ค่าเริ่มต้นเป็นโหมดเร็ว) ถ้าอยากได้ขอบคมกว่าให้ติ๊ก "คมชัดสูง"']
+      ] },
       { id: '2026-12-19a', date: '19 ธ.ค. 2569', items: [
         ['add', 'พรีเมียม 3 บาทต่อ 30 วัน: ลบพื้นหลัง ปรับแต่งรูป แปลง MP3 ฟรีวันละ 3 ครั้งต่อเครื่องมือ เป็นพรีเมียมแล้วใช้ได้ไม่จำกัด (เกมหุ้นจำลองยังฟรี)']
       ] },
@@ -1556,7 +1560,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     }
     // AI background removal (model is downloaded the first time, then kept in the browser cache)
     // The AI runs in a background worker so the page never freezes while it thinks.
-    var WSRC = "var lib, model, proc;\n" +
+    var WSRC = "var lib, model, procs = {};\n" +
       "async function load() {\n" +
       "  if (model) return;\n" +
       "  lib = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js');\n" +
@@ -1564,22 +1568,29 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
       "  try { lib.env.backends.onnx.wasm.numThreads = 1; lib.env.backends.onnx.wasm.proxy = false; } catch (x) {}\n" +
       "  var pg = function (e) { if (e && e.status === 'progress' && typeof e.progress === 'number') self.postMessage({ type: 'progress', p: Math.round(e.progress) }); };\n" +
       "  model = await lib.AutoModel.from_pretrained('briaai/RMBG-1.4', { config: { model_type: 'custom' }, progress_callback: pg });\n" +
-      "  proc = await lib.AutoProcessor.from_pretrained('briaai/RMBG-1.4', { config: { do_normalize: true, do_pad: false, do_rescale: true, do_resize: true, image_mean: [0.5, 0.5, 0.5], feature_extractor_type: 'ImageFeatureExtractor', image_std: [1, 1, 1], resample: 2, rescale_factor: 0.00392156862745098, size: { width: 1024, height: 1024 } } });\n" +
+      "}\n" +
+      "async function getProc(sz) {\n" +
+      "  if (procs[sz]) return procs[sz];\n" +
+      "  procs[sz] = await lib.AutoProcessor.from_pretrained('briaai/RMBG-1.4', { config: { do_normalize: true, do_pad: false, do_rescale: true, do_resize: true, image_mean: [0.5, 0.5, 0.5], feature_extractor_type: 'ImageFeatureExtractor', image_std: [1, 1, 1], resample: 2, rescale_factor: 0.00392156862745098, size: { width: sz, height: sz } } });\n" +
+      "  return procs[sz];\n" +
+      "}\n" +
+      "async function infer(img, sz) {\n" +
+      "  var pv = await (await getProc(sz))(img);\n" +
+      "  var out = await model({ input: pv.pixel_values });\n" +
+      "  return out.output[0].mul(255).to('uint8');\n" +
       "}\n" +
       "self.onmessage = async function (ev) {\n" +
       "  var m = ev.data;\n" +
       "  try {\n" +
       "    await load();\n" +
       "    if (m.type === 'load') { self.postMessage({ type: 'ready' }); return; }\n" +
-      "    var img = new lib.RawImage(new Uint8ClampedArray(m.pixels), m.w, m.h, 4);\n" +
-      "    var pv = await proc(img);\n" +
-      "    var out = await model({ input: pv.pixel_values });\n" +
-      "    var t = out.output[0].mul(255).to('uint8');\n" +
+      "    var img = new lib.RawImage(new Uint8ClampedArray(m.pixels), m.w, m.h, 4), sz = m.size || 1024, fell = false, t;\n" +
+      "    try { t = await infer(img, sz); } catch (e1) { if (sz >= 1024) throw e1; fell = true; t = await infer(img, 1024); }\n" +
       "    var d = new Uint8Array(t.data), n = t.dims, h = n[n.length - 2], w = n[n.length - 1];\n" +
-      "    self.postMessage({ type: 'done', data: d.buffer, w: w, h: h }, [d.buffer]);\n" +
+      "    self.postMessage({ type: 'done', data: d.buffer, w: w, h: h, fell: fell }, [d.buffer]);\n" +
       "  } catch (err) { model = null; self.postMessage({ type: 'error', msg: String((err && err.message) || err) }); }\n" +
       "};\n";
-    var worker = null, wPending = null, wReady = false, aiBusy = false, aiPct = -1;
+    var worker = null, wPending = null, wReady = false, aiBusy = false, aiPct = -1, aiFastBad = false;
     function getWorker() {
       if (worker) return worker;
       var url = URL.createObjectURL(new Blob([WSRC], { type: 'text/javascript' }));
@@ -1623,10 +1634,12 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
         // wait for any warm-up to finish
         for (var w = 0; w < 600 && wPending; w++) await new Promise(function (r) { setTimeout(r, 200); });
         var W = cv.width, H = cv.height;
-        var sm = document.createElement('canvas'); sm.width = sm.height = 1024;
-        var sc = sm.getContext('2d', { willReadFrequently: true }); sc.drawImage(src, 0, 0, 1024, 1024);
-        var px = sc.getImageData(0, 0, 1024, 1024).data;
-        var res = await ask({ type: 'run', pixels: px.buffer, w: 1024, h: 1024 }, 'run', [px.buffer]);
+        var SZ = $('cutSharp').checked || aiFastBad ? 1024 : 512;
+        var sm = document.createElement('canvas'); sm.width = sm.height = SZ;
+        var sc = sm.getContext('2d', { willReadFrequently: true }); sc.drawImage(src, 0, 0, SZ, SZ);
+        var px = sc.getImageData(0, 0, SZ, SZ).data;
+        var res = await ask({ type: 'run', pixels: px.buffer, w: SZ, h: SZ, size: SZ }, 'run', [px.buffer]);
+        if (res.fell) aiFastBad = true;
         var mc = document.createElement('canvas'); mc.width = res.w; mc.height = res.h;
         var mx = mc.getContext('2d'), mi = mx.createImageData(res.w, res.h), rd = new Uint8Array(res.data);
         for (var q = 0; q < rd.length; q++) { mi.data[q * 4] = mi.data[q * 4 + 1] = mi.data[q * 4 + 2] = rd[q]; mi.data[q * 4 + 3] = 255; }
