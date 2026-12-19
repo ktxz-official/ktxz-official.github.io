@@ -1638,7 +1638,9 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
         var sm = document.createElement('canvas'); sm.width = sm.height = SZ;
         var sc = sm.getContext('2d', { willReadFrequently: true }); sc.drawImage(src, 0, 0, SZ, SZ);
         var px = sc.getImageData(0, 0, SZ, SZ).data;
+        var tA = Date.now();
         var res = await ask({ type: 'run', pixels: px.buffer, w: SZ, h: SZ, size: SZ }, 'run', [px.buffer]);
+        var tAi = Math.round((Date.now() - tA) / 1000), tB = Date.now();
         if (res.fell) aiFastBad = true;
         var mc = document.createElement('canvas'); mc.width = res.w; mc.height = res.h;
         var mx = mc.getContext('2d'), mi = mx.createImageData(res.w, res.h), rd = new Uint8Array(res.data);
@@ -1654,7 +1656,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
         try { A = refineEdges(A, d, W, H); } catch (x) { try { console.error(x); } catch (y) {} }
         for (var p = 0; p < W * H; p++) d[p * 4 + 3] = Math.round(d[p * 4 + 3] * A[p] / 255);
         cx.putImageData(id, 0, 0);
-        clearInterval(tick); msg('AI ลบพื้นหลังแล้ว ถ้ามีส่วนเกินหรือขาด กด "แก้ไขเอง" แล้วใช้แปรงแก้ต่อได้');
+        clearInterval(tick); msg('AI ลบพื้นหลังแล้ว ถ้ามีส่วนเกินหรือขาด กด "แก้ไขเอง" แล้วใช้แปรงแก้ต่อได้ (เวลา: AI ' + tAi + ' วิ ขนาด ' + (res.fell ? '1024 (สลับกลับ)' : SZ) + ' รูป ' + W + 'x' + H + ' ตกแต่งขอบ ' + Math.round((Date.now() - tB) / 1000) + ' วิ)');
       } catch (err) {
         clearInterval(tick);
         try { console.error(err); } catch (x) {}
