@@ -508,7 +508,6 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   <button type="button" data-go="mp3">แปลงเป็น MP3</button>
   <button type="button" data-go="stock">กราฟหุ้นจำลอง</button>
   <button type="button" data-go="parts">แยกชิ้นส่วนรูป</button>
-  <button type="button" data-go="premium">พรีเมียม</button>
   <button type="button" data-go="login">บัญชี (เข้าสู่ระบบ)</button>
   <button type="button" data-go="report">แจ้งปัญหา</button>
 </nav>
@@ -592,7 +591,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     <p class="addhint">อยากได้ไอคอนบนหน้าจอมือถือ: กดเมนู ⋮ ของ Chrome แล้วเลือก &ldquo;เพิ่มลงในหน้าจอหลัก&rdquo; <i style="font-style:normal">(Add to Home screen, แอด ทู โฮม สกรีน)</i></p>
   </section>
 
-  <footer>จุดสีฟ้าบนแถบหน้าต่าง กดเพื่อย่อหรือขยายหน้าต่างได้<br><small style="opacity:.6">เวอร์ชันเว็บ 19-12 แยกชิ้นส่วน v2</small></footer>
+  <footer>จุดสีฟ้าบนแถบหน้าต่าง กดเพื่อย่อหรือขยายหน้าต่างได้<br><small style="opacity:.6">เวอร์ชันเว็บ 20-12</small></footer>
 </div>
 
 <div class="wrap" id="view-cutout" hidden>
@@ -809,7 +808,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
       <div id="stIn" hidden>
         <div>สวัสดี <b id="stUser"></b></div>
         <span class="st-sub" id="stSync">ข้อมูลของคุณจะบันทึกในบัญชีอัตโนมัติ</span>
-        <span class="st-sub" id="stPrem"></span>
+        <span class="st-sub" id="stPrem" hidden></span>
         <span class="st-sub">รหัสบัญชี <code id="stUid" style="word-break:break-all"></code> <button class="sbtn" id="stCopyUid" type="button" style="padding:2px 10px;min-height:0">คัดลอก</button></span>
         <div class="row"><button class="sbtn" id="stLogout" type="button">ออกจากระบบ</button></div>
       </div>
@@ -843,44 +842,28 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
       <ol class="st-lb" id="stLb"><li class="st-empty">กำลังโหลดอันดับ</li></ol>
       <span class="st-sub">จัดอันดับจากมูลค่ารวม (เงินสด + หุ้น) ของเงินจำลอง เฉพาะคนที่สมัครและเข้าสู่ระบบ</span>
     </div>
+    <div class="st-box" id="admBox" hidden>
+      <b>ห้องเจ้าของ: แบนผู้เล่น</b>
+      <span class="st-sub">พิมพ์ชื่อผู้เล่น หรือวางรหัสบัญชี แล้วเลือกจำนวนวันที่จะแบน</span>
+      <input type="text" id="admQ" placeholder="ชื่อผู้เล่น หรือรหัสบัญชี" autocapitalize="none">
+      <ul class="adm-list" id="admFound"></ul>
+      <label class="sl">จำนวนวันที่แบน <input type="number" id="admDays" min="1" max="3650" value="1" inputmode="numeric" style="width:90px"></label>
+      <div class="row">
+        <button class="sbtn" id="admBanDays" type="button">แบนตามจำนวนวัน</button>
+        <button class="sbtn" id="admBanPerm" type="button">แบนถาวร</button>
+      </div>
+      <b>ปลดแบน</b>
+      <input type="text" id="admUn" placeholder="ชื่อผู้เล่น หรือรหัสบัญชีที่จะปลดแบน" autocapitalize="none">
+      <div class="row"><button class="sbtn" id="admUnBtn" type="button">ปลดแบน</button></div>
+      <b>คนที่ถูกแบนอยู่</b>
+      <ul class="adm-list" id="admList"></ul>
+      <p class="msg" id="admMsg" role="status"></p>
+    </div>
     <p class="gm-how" style="text-align:center">ราคาเปลี่ยนทุก 1 วินาที ขึ้นหรือลงโอกาสเท่ากัน ไม่มีใครรู้ว่าอันต่อไปจะเป็นอย่างไร ไม่ได้สมัครสมาชิก ข้อมูลเก็บในเครื่องนี้เท่านั้น</p>
   </div>
 </div>
 
-<div class="wrap" id="view-premium" hidden>
-  <header>
-    <button class="back" id="backPrem" type="button">&larr; หน้าแพลตฟอร์ม</button>
-    <h1>พรีเมียม</h1>
-    <p class="tagline">ใช้ลบพื้นหลัง ปรับแต่งรูป แปลง MP3 และแยกชิ้นส่วนรูปได้ไม่จำกัด เกมหุ้นจำลองเล่นฟรีเหมือนเดิม</p>
-  </header>
-  <div class="hud-label"><span>สถานะบัญชี</span><b id="premStatus">ยังไม่ได้เข้าสู่ระบบ</b></div>
-  <div class="st pm">
-    <div class="st-box">
-      <b>ราคา 3 บาท ต่อ 30 วัน</b>
-      <span class="st-sub">ไม่ต่ออายุเอง หมดแล้วกลับเป็นแบบฟรี (ใช้ได้ทุกเครื่องมือวันละ 3 ครั้ง ส่วนแยกชิ้นส่วนนับตอนโหลด ZIP 1 ไฟล์ = 1 ครั้ง)</span>
-      <span class="st-sub" id="premLeft"></span>
-    </div>
-    <div class="st-box" id="premFree">
-      <b>วิธีเป็นพรีเมียม</b>
-      <ol class="pm-steps">
-        <li>สมัครสมาชิกหรือเข้าสู่ระบบก่อน <span id="premLogin"><button class="sbtn" id="premGoLogin" type="button">ไปสมัคร/เข้าสู่ระบบ</button></span></li>
-        <li>สแกน QR ด้านล่างนี้ด้วยแอปธนาคาร โอน <b>3 บาท</b> (ตรวจชื่อผู้รับในแอปก่อนกดยืนยัน)</li>
-        <li>แจ้งเจ้าของที่หน้า &ldquo;แจ้งปัญหา&rdquo; พิมพ์อีเมลที่สมัคร และเวลาที่โอน <button class="sbtn" id="premGoReport" type="button">ไปหน้าแจ้งปัญหา</button></li>
-        <li>เจ้าของเช็กยอดแล้วจะเปิดพรีเมียมให้ แล้วกดปุ่มตรวจสอบสถานะด้านล่าง</li>
-      </ol>
-      <div class="pm-qr"><img id="premQr" alt="QR พร้อมเพย์สำหรับโอน 3 บาท" width="240" src="data:image/png;base64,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"></div>
-      <div class="row"><button class="sbtn" id="premSaveQr" type="button">บันทึกรูป QR</button><button class="sbtn" id="premRefresh" type="button">ตรวจสอบสถานะ</button></div>
-      <p class="msg" id="premMsg" role="status"></p>
-    </div>
-    <div class="st-box" id="admBox" hidden>
-      <b>ห้องเจ้าของ</b>
-      <span class="st-sub">เช็กว่าเงินเข้าแล้วค่อยกด +30 วัน (ถ้าเป็นพรีเมียมอยู่ จะต่ออายุต่อท้ายให้)</span>
-      <input type="text" id="admQ" placeholder="ค้นหาอีเมลหรือชื่อ" autocapitalize="none">
-      <ul class="adm-list" id="admList"></ul>
-      <p class="msg" id="admMsg" role="status"></p>
-    </div>
-  </div>
-</div>
+<div class="wrap" id="view-premium" hidden></div>
 
 <div class="wrap" id="view-mp3" hidden>
   <header>
@@ -947,8 +930,8 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function load() { try { var q = JSON.parse(localStorage.getItem('ktxzQuota') || '{}'); if (!q || q.d !== today()) q = { d: today() }; return q; } catch (e) { return { d: today() }; } }
   function save(q) { try { localStorage.setItem('ktxzQuota', JSON.stringify(q)); } catch (e) {} }
-  K.premium = function () { return K.until > Date.now(); };
-  K.left = function (t) { var q = load(); return Math.max(0, K.LIMIT - (q[t] || 0)); };
+  K.premium = function () { return false; };
+  K.left = function (t) { return Infinity; };
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
   var toastT = 0;
   K.toast = function (t) {
@@ -970,6 +953,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     r.appendChild(a); r.appendChild(b); c.appendChild(r); ov.appendChild(c); document.body.appendChild(ov); a.focus();
   };
   K.use = function (t, label) {
+    return true; // premium/quota removed: every tool is free
     if (K.premium()) return true;
     var q = load();
     if ((q[t] || 0) >= K.LIMIT) { K.full(label); return false; }
@@ -1098,6 +1082,9 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     // OWNER: add a new block at the TOP of this list each time you update the site.
     // type: 'add' = เพิ่ม, 'del' = เอาออก, 'chg' = ปรับปรุง. Change "id" so visitors see the red dot again.
     var UPDATES = [
+      { id: '2026-12-20a', date: '20 ธ.ค. 2569', items: [
+        ['add', 'ยกเลิกระบบพรีเมียมและการเงิน ทุกเครื่องมือใช้ฟรีไม่จำกัด แยกชิ้นส่วนรูปปรับให้ตามขอบด้วยการระบายเขียว/แดง'],
+      ] },
       { id: '2026-12-19e', date: '19 ธ.ค. 2569', items: [
         ['add', 'แยกชิ้นส่วนรูป ตัดเลเยอร์ได้ไม่จำกัด โหลดฟรีวันละ 3 ครั้ง (ZIP 1 ไฟล์ = 1 ครั้ง) เป็นพรีเมียมแล้วโหลดได้ไม่จำกัด']
       ] },
@@ -1306,7 +1293,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   document.addEventListener('click', function (e) { if (!menuPanel.hidden && !menuPanel.contains(e.target)) closeMenu(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
   function route() {
-    var h = location.hash;
+    var h = location.hash; if (h === '#premium') { location.hash = 'platforms'; return; }
     var view;
     view = h === '#platforms' ? 'plats' : (h === '#report' ? 'report' : (h === '#cutout' ? 'cut' : (h === '#enhance' ? 'enh' : (h === '#mp3' ? 'mp3' : (h === '#stock' ? 'stock' : (h === '#premium' ? 'prem' : (h === '#login' ? 'login' : (h === '#parts' ? 'parts' : 'home'))))))));
     var views = { home: home, plats: plats, report: rep3, cut: cutv, enh: enhv, mp3: mp3v, stock: stockv, prem: premv, login: loginv, parts: partsv };
@@ -2837,16 +2824,17 @@ function remuxFmp4(ab) {
       user = u; uname = u ? (u.displayName || '') : ''; showAuth(); afterUser(u);
       if (!u) { refreshLb(); return; }
       $('stSync').textContent = 'กำลังโหลดข้อมูลจากบัญชี';
-      fb.fs.getDoc(fb.fs.doc(fb.db, 'users', u.uid)).then(function (d) {
+      checkBan(u).then(function () { return fb.fs.getDoc(fb.fs.doc(fb.db, 'users', u.uid)); }).then(function (d) {
         if (d.exists() && isFinite(d.data().cash) && isFinite(d.data().sh) && isFinite(d.data().price)) {
           var v = d.data(); S.hist = [v.price]; S.cash = v.cash; S.sh = v.sh; S.ups = v.ups || 0; S.dns = v.dns || 0; save(); render();
           $('stSync').textContent = 'โหลดข้อมูลจากบัญชีแล้ว ข้อมูลใหม่จะบันทึกอัตโนมัติ'; msg('โหลดเงินและหุ้นจากบัญชีแล้ว');
           lastCloud = Date.now(); refreshLb();
         } else { cloudSave(true); }
+        if (banned) $('stSync').textContent = 'บัญชีนี้ถูกแบนจากเกมหุ้น';
       }).catch(function (e) { $('stSync').textContent = 'โหลดข้อมูลบัญชีไม่ได้'; amsg(errText(e)); });
     }
     function cloudSave(force) {
-      if (!fb || !user) return;
+      if (!fb || !user || banned) return;
       if (!force && !dirty) return;
       dirty = false; lastCloud = Date.now();
       var p = price(), tot = totalNow(), name = (uname || user.displayName || 'ผู้เล่น').slice(0, 16), ts = fb.fs.serverTimestamp();
@@ -2903,26 +2891,43 @@ function remuxFmp4(ab) {
     document.addEventListener('visibilitychange', function () { if (document.hidden && user && dirty) cloudSave(false); });
     window.addEventListener('pagehide', function () { if (user && dirty) cloudSave(false); });
     setAmode('in');
-    // ---- premium status + owner room ----
-    var K = window.KTXZ, admList = [], admPrem = {};
+    // ---- ban system + owner room ----
+    var K = window.KTXZ, admList = [], admBan = {}, banned = false, banInfo = null, selUid = '';
+    function premUI() {}
     function fmtDate(ms) { try { return new Date(ms).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return new Date(ms).toDateString(); } }
-    function pmsg(t) { var m = $('premMsg'); m.textContent = t || ''; }
-    function premUI() {
-      var on = K.premium(), txt;
-      if (!user) txt = 'ยังไม่ได้เข้าสู่ระบบ';
-      else if (on) txt = 'พรีเมียมถึง ' + fmtDate(K.until) + ' (เหลือ ' + Math.max(1, Math.ceil((K.until - Date.now()) / 864e5)) + ' วัน)';
-      else txt = 'ยังไม่ได้เป็นพรีเมียม';
-      $('premStatus').textContent = txt;
-      $('stPrem').textContent = user ? (on ? 'พรีเมียมถึง ' + fmtDate(K.until) : 'ยังไม่ได้เป็นพรีเมียม') : '';
-      $('premLogin').hidden = !!user;
-      $('premFree').hidden = on;
-      $('premLeft').textContent = on ? 'ตอนนี้ใช้ได้ไม่จำกัด' : 'วันนี้เหลือฟรี: ลบพื้นหลัง ' + K.left('cut') + ' · ปรับแต่งรูป ' + K.left('enh') + ' · แปลง MP3 ' + K.left('mp3') + ' · แยกชิ้นส่วน ' + K.left('parts') + ' ครั้ง';
+    function leftTxt(ms) {
+      var m = Math.max(1, Math.ceil((ms - Date.now()) / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), n = m % 60, t = [];
+      if (d) t.push(d + ' วัน'); if (h) t.push(h + ' ชั่วโมง'); if (!d && n) t.push(n + ' นาที');
+      return t.join(' ') || '1 นาที';
     }
-    function loadPremium() {
-      if (!fb || !user) return Promise.resolve();
-      return fb.fs.getDoc(fb.fs.doc(fb.db, 'premium', user.uid)).then(function (d) {
-        K.until = d.exists() && isFinite(d.data().until) ? d.data().until : 0; premUI();
-      }).catch(function () { K.until = 0; premUI(); });
+    function banScr() {
+      var o = document.getElementById('banScr');
+      var show = banned && banInfo && location.hash === '#stock';
+      if (!show) { if (o) o.hidden = true; return; }
+      if (!o) {
+        o = document.createElement('div'); o.id = 'banScr'; o.setAttribute('role', 'alert');
+        o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font-size:18px;line-height:1.6';
+        o.innerHTML = '<b style="font-size:24px;color:#ff5a5a">คุณถูกแบนจากเกมหุ้น</b><span id="banTxt"></span><button class="sbtn" id="banBack" type="button">กลับหน้าแพลตฟอร์ม</button>';
+        document.body.appendChild(o);
+        o.querySelector('#banBack').addEventListener('click', function () { location.hash = 'platforms'; });
+      }
+      o.hidden = false;
+      o.querySelector('#banTxt').textContent = banInfo.perm ? 'ระยะเวลาแบน: ถาวร' : 'ระยะเวลาแบน: อีก ' + leftTxt(banInfo.until) + ' (ถึง ' + fmtDate(banInfo.until) + ')';
+    }
+    window.addEventListener('hashchange', banScr);
+    function parseBan(d) {
+      if (!d || !d.exists()) return null;
+      var v = d.data(), u = isFinite(v.until) ? v.until : 9999999999999;
+      return { until: u, perm: !!v.perm, name: v.name || '' };
+    }
+    function checkBan(u) {
+      banned = false; banInfo = null;
+      return fb.fs.getDoc(fb.fs.doc(fb.db, 'banned', u.uid)).then(function (d) {
+        var bi = parseBan(d);
+        if (bi && bi.until > Date.now()) { banned = true; banInfo = bi; dirty = false; $('stSync').textContent = 'บัญชีนี้ถูกแบนจากเกมหุ้น'; }
+        banScr();
+        return banned;
+      }).catch(function () { return false; });
     }
     function afterUser(u) {
       K.loggedIn = !!u;
@@ -2930,68 +2935,97 @@ function remuxFmp4(ab) {
         var bk = ''; try { bk = sessionStorage.getItem('ktxzBack') || ''; sessionStorage.removeItem('ktxzBack'); } catch (e) {}
         K.toast('เข้าสู่ระบบแล้ว'); location.hash = bk || 'platforms';
       }
-      if (!u) { K.until = 0; $('admBox').hidden = true; premUI(); return; }
-      if (!fb) return;
-      fb.fs.setDoc(fb.fs.doc(fb.db, 'profiles', u.uid), { email: (u.email || '').slice(0, 100), name: (uname || u.displayName || '').slice(0, 16), updatedAt: fb.fs.serverTimestamp() }).catch(function () {});
-      loadPremium(); admLoad(); premUI();
+      banned = false; banInfo = null; banScr();
+      if (!u) { $('admBox').hidden = true; return; }
+      admLoad();
     }
     function admLoad() {
       if (!fb || !user) return;
       Promise.all([
-        fb.fs.getDocs(fb.fs.query(fb.fs.collection(fb.db, 'profiles'), fb.fs.orderBy('updatedAt', 'desc'), fb.fs.limit(200))),
-        fb.fs.getDocs(fb.fs.collection(fb.db, 'premium'))
+        fb.fs.getDocs(fb.fs.collection(fb.db, 'banned')),
+        fb.fs.getDocs(fb.fs.query(fb.fs.collection(fb.db, 'board'), fb.fs.orderBy('total', 'desc'), fb.fs.limit(100)))
       ]).then(function (r) {
-        admList = []; admPrem = {};
-        r[0].forEach(function (d) { var v = d.data(); admList.push({ id: d.id, email: v.email || '', name: v.name || '' }); });
-        r[1].forEach(function (d) { admPrem[d.id] = d.data().until || 0; });
+        admBan = {}; admList = [];
+        r[0].forEach(function (d) { admBan[d.id] = parseBan({ exists: function () { return true; }, data: function () { return d.data(); } }); });
+        r[1].forEach(function (d) { admList.push({ id: d.id, name: d.data().name || '', total: d.data().total || 0 }); });
         $('admBox').hidden = false; admRender();
       }).catch(function () { $('admBox').hidden = true; });
     }
-    function admRender() {
-      var q = $('admQ').value.trim().toLowerCase(), ul = $('admList'), n = 0;
-      ul.innerHTML = '';
-      admList.forEach(function (p) {
-        if (n >= 40) return;
-        if (q && p.email.toLowerCase().indexOf(q) < 0 && p.name.toLowerCase().indexOf(q) < 0) return;
-        n++;
-        var li = document.createElement('li'), a = document.createElement('b'), e = document.createElement('span'), s = document.createElement('span'), r = document.createElement('div'), b1 = document.createElement('button'), b2 = document.createElement('button');
-        a.textContent = p.name || '(ไม่มีชื่อ)'; e.className = 'em'; e.textContent = p.email;
-        var u = admPrem[p.id] || 0; s.textContent = u > Date.now() ? 'พรีเมียมถึง ' + fmtDate(u) : 'ยังไม่เป็นพรีเมียม';
-        r.className = 'row'; b1.className = 'sbtn'; b1.type = 'button'; b1.textContent = '+30 วัน'; b1.setAttribute('data-act', 'add'); b1.setAttribute('data-uid', p.id);
-        b2.className = 'sbtn'; b2.type = 'button'; b2.textContent = 'ยกเลิก'; b2.setAttribute('data-act', 'off'); b2.setAttribute('data-uid', p.id);
-        r.appendChild(b1); r.appendChild(b2); li.appendChild(a); li.appendChild(e); li.appendChild(s); li.appendChild(r); ul.appendChild(li);
-      });
-      if (!n) { var z = document.createElement('li'); z.textContent = 'ไม่พบบัญชี'; ul.appendChild(z); }
+    function esc(t) { return String(t || ''); }
+    function find(q) {
+      q = q.trim().toLowerCase(); if (!q) return [];
+      var all = admList.slice();
+      Object.keys(admBan).forEach(function (id) { if (!all.some(function (p) { return p.id === id; })) all.push({ id: id, name: admBan[id].name, total: 0 }); });
+      var ex = all.filter(function (p) { return p.id.toLowerCase() === q || p.name.toLowerCase() === q; });
+      if (ex.length) return ex;
+      var out = all.filter(function (p) { return p.name.toLowerCase().indexOf(q) >= 0; });
+      if (!out.length && q.length >= 20 && /^[a-z0-9]+$/i.test(q)) out = [{ id: q.trim(), name: '', total: 0 }];
+      return out;
     }
-    $('admQ').addEventListener('input', admRender);
-    $('admList').addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b || !fb) return;
-      var uid = b.getAttribute('data-uid'), act = b.getAttribute('data-act'), until;
-      until = act === 'add' ? Math.max(Date.now(), admPrem[uid] || 0) + 30 * 864e5 : 0;
-      b.disabled = true;
-      fb.fs.setDoc(fb.fs.doc(fb.db, 'premium', uid), { until: until }).then(function () {
-        admPrem[uid] = until; admRender(); $('admMsg').textContent = act === 'add' ? 'เปิดพรีเมียมให้แล้ว ถึง ' + fmtDate(until) : 'ยกเลิกพรีเมียมแล้ว';
-        if (user && uid === user.uid) { K.until = until; premUI(); }
-      }).catch(function (er) { b.disabled = false; $('admMsg').textContent = 'ทำไม่สำเร็จ ' + errText(er); });
+    function li(parent, text, btnText, fn) {
+      var l = document.createElement('li'), sp = document.createElement('span'); sp.textContent = text; l.appendChild(sp);
+      if (btnText) { var b = document.createElement('button'); b.className = 'sbtn'; b.type = 'button'; b.textContent = btnText; b.addEventListener('click', fn); l.appendChild(b); }
+      parent.appendChild(l);
+    }
+    function admRender() {
+      var f = $('admFound'), ul = $('admList'), q = $('admQ').value;
+      f.innerHTML = ''; ul.innerHTML = '';
+      if (q.trim() && !selUid) {
+        find(q).slice(0, 8).forEach(function (p) {
+          li(f, (p.name || '(ไม่มีชื่อ)') + ' · ' + p.id.slice(0, 8) + '… · ' + p.total.toLocaleString('en-US') + ' บาท', 'เลือก', function () { selUid = p.id; $('admQ').value = p.name || p.id; admRender(); });
+        });
+      }
+      if (selUid) li(f, 'เลือกแล้ว: ' + $('admQ').value + ' (' + selUid.slice(0, 8) + '…)', 'ยกเลิกเลือก', function () { selUid = ''; $('admQ').value = ''; admRender(); });
+      var ids = Object.keys(admBan), n = 0;
+      ids.forEach(function (id) {
+        var bi = admBan[id]; if (bi.until <= Date.now()) return; n++;
+        li(ul, (bi.name || '(ไม่มีชื่อ)') + ' · ' + id.slice(0, 8) + '… · ' + (bi.perm ? 'ถาวร' : 'อีก ' + leftTxt(bi.until)), 'ปลดแบน', function () { doUnban(id); });
+      });
+      if (!n) li(ul, 'ตอนนี้ไม่มีคนถูกแบน');
+    }
+    function pickOne(q, msgEl) {
+      var uid = selUid, m;
+      if (uid) { var f = find(uid)[0]; return { id: uid, name: f ? f.name : '' }; }
+      m = find(q);
+      if (!m.length) { $('admMsg').textContent = 'ไม่พบชื่อนี้ในรายชื่อ ลองวางรหัสบัญชีแทน (รหัสบัญชีดูได้ที่กล่องบัญชีของคนนั้น)'; return null; }
+      if (m.length > 1) { $('admMsg').textContent = 'มีหลายคนที่ชื่อใกล้เคียง กด "เลือก" คนที่ต้องการก่อน'; admRender(); return null; }
+      return { id: m[0].id, name: m[0].name };
+    }
+    function doBan(perm) {
+      if (!fb) return;
+      var p = pickOne($('admQ').value); if (!p) return;
+      if (p.id === user.uid) { $('admMsg').textContent = 'แบนบัญชีตัวเองไม่ได้'; return; }
+      var days = Math.floor(+$('admDays').value), until;
+      if (perm) until = 4102444800000; else { if (!(days >= 1 && days <= 3650)) { $('admMsg').textContent = 'ใส่จำนวนวัน 1 ถึง 3650'; return; } until = Date.now() + days * 864e5; }
+      if (!confirm('แบน ' + (p.name || p.id) + (perm ? ' ถาวร' : ' ' + days + ' วัน') + ' ใช่ไหม')) return;
+      fb.fs.setDoc(fb.fs.doc(fb.db, 'banned', p.id), { name: p.name.slice(0, 16), until: until, perm: !!perm, at: fb.fs.serverTimestamp() })
+        .then(function () { return fb.fs.deleteDoc(fb.fs.doc(fb.db, 'board', p.id)).catch(function () {}); })
+        .then(function () {
+          admBan[p.id] = { until: until, perm: !!perm, name: p.name }; selUid = ''; $('admQ').value = '';
+          admRender(); refreshLb(); $('admMsg').textContent = 'แบน ' + (p.name || p.id) + (perm ? ' ถาวรแล้ว' : ' ' + days + ' วันแล้ว');
+        }).catch(function (er) { $('admMsg').textContent = 'ทำไม่สำเร็จ ' + errText(er); });
+    }
+    function doUnban(id) {
+      if (!fb) return;
+      fb.fs.deleteDoc(fb.fs.doc(fb.db, 'banned', id)).then(function () { delete admBan[id]; admRender(); $('admMsg').textContent = 'ปลดแบนแล้ว'; })
+        .catch(function (er) { $('admMsg').textContent = 'ทำไม่สำเร็จ ' + errText(er); });
+    }
+    $('admQ').addEventListener('input', function () { selUid = ''; admRender(); });
+    $('admBanDays').addEventListener('click', function () { doBan(false); });
+    $('admBanPerm').addEventListener('click', function () { doBan(true); });
+    $('admUnBtn').addEventListener('click', function () {
+      var q = $('admUn').value.trim(); if (!q) { $('admMsg').textContent = 'พิมพ์ชื่อหรือรหัสบัญชีที่จะปลดแบน'; return; }
+      var m = find(q).filter(function (p) { return admBan.hasOwnProperty(p.id); });
+      if (!m.length) { $('admMsg').textContent = 'ไม่พบคนนี้ในรายชื่อที่ถูกแบน'; return; }
+      if (m.length > 1) { $('admMsg').textContent = 'มีหลายคน กดปุ่ม ปลดแบน ในรายชื่อด้านล่างแทน'; return; }
+      $('admUn').value = ''; doUnban(m[0].id);
     });
-    $('premGoLogin').addEventListener('click', function () { try { sessionStorage.setItem('ktxzBack', 'premium'); } catch (e) {} location.hash = 'login'; });
     $('loginSkip').addEventListener('click', function () { try { sessionStorage.setItem('ktxzSkip', '1'); } catch (e) {} location.hash = 'platforms'; });
     $('backLogin').addEventListener('click', function () { location.hash = ''; });
-    $('premGoReport').addEventListener('click', function () { location.hash = 'report'; });
-    $('backPrem').addEventListener('click', function () { location.hash = 'platforms'; });
-    $('premRefresh').addEventListener('click', function () {
-      if (!user) { pmsg('ต้องเข้าสู่ระบบก่อน'); return; }
-      pmsg('กำลังตรวจสอบ'); loadPremium().then(function () { pmsg(K.premium() ? 'เป็นพรีเมียมแล้ว ใช้ได้ไม่จำกัด' : 'ยังไม่เห็นพรีเมียม รอเจ้าของเปิดให้ แล้วลองใหม่'); });
-    });
-    $('premSaveQr').addEventListener('click', function () {
-      try { var a = document.createElement('a'); a.href = $('premQr').src; a.download = 'ktxz-qr.png'; document.body.appendChild(a); a.click(); a.remove(); pmsg('ถ้ารูปไม่ถูกบันทึก ให้กดค้างที่รูป QR แล้วเลือกบันทึกรูป'); } catch (e) { pmsg('กดค้างที่รูป QR แล้วเลือกบันทึกรูป'); }
-    });
     $('stCopyUid').addEventListener('click', function () {
       var t = user ? user.uid : ''; if (!t) return;
       try { navigator.clipboard.writeText(t).then(function () { amsg('คัดลอกรหัสบัญชีแล้ว'); }, function () { amsg('คัดลอกไม่ได้ กดค้างที่รหัสเพื่อคัดลอก'); }); } catch (e) { amsg('คัดลอกไม่ได้ กดค้างที่รหัสเพื่อคัดลอก'); }
     });
-    window.addEventListener('hashchange', function () { if (location.hash === '#premium') premUI(); });
-    premUI();
     loadFb(); refreshLb();
   })();
 
