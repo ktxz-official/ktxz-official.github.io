@@ -848,9 +848,15 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     </div>
     <div class="st-box" id="admBox" hidden>
       <b>ห้องเจ้าของ: แบนผู้เล่น</b>
-      <span class="st-sub">พิมพ์ชื่อผู้เล่น หรือวางรหัสบัญชี แล้วเลือกจำนวนวันที่จะแบน</span>
+      <span class="st-sub">พิมพ์ชื่อผู้เล่น หรือวางรหัสบัญชี แล้วเลือกจำนวนวันที่จะแบน </span>
       <input type="text" id="admQ" placeholder="ชื่อผู้เล่น หรือรหัสบัญชี" autocapitalize="none">
       <ul class="adm-list" id="admFound"></ul>
+      <b>แบนจากเกมไหน</b>
+      <div class="row">
+        <button class="sbtn" data-bg="stock" type="button" aria-pressed="false">เกมหุ้น</button>
+        <button class="sbtn" data-bg="runner" type="button" aria-pressed="false">เกมวิ่งหมาป่า</button>
+        <button class="sbtn" id="admAllGames" type="button">แบนทุกเกม</button>
+      </div>
       <label class="sl">จำนวนวันที่แบน <input type="number" id="admDays" min="1" max="3650" value="1" inputmode="numeric" style="width:90px"></label>
       <div class="row">
         <button class="sbtn" id="admBanDays" type="button">แบนตามจำนวนวัน</button>
@@ -3042,10 +3048,10 @@ function remuxFmp4(ab) {
       window.runUI = runUI;
       function runUI() {
         $('rnLogin').hidden = !!user;
-        if (user && banned) msg('บัญชีนี้ถูกแบน จึงขึ้นอันดับไม่ได้ (เล่นได้ตามปกติ)');
+        
       }
       function submit(sc) {
-        if (!user || banned || !fb || sc <= 0) return;
+        if (!user || (banInfo && banInfo.runner) || !fb || sc <= 0) return;
         var ref = fb.fs.doc(fb.db, 'runner', user.uid);
         fb.fs.getDoc(ref).then(function (d) {
           if (d.exists() && d.data().score >= sc) { refreshRun(); return; }
@@ -3074,7 +3080,7 @@ function remuxFmp4(ab) {
       reset(); draw(); runUI(); if (location.hash === '#runner') refreshRun();
     })();
     // ---- ban system + owner room ----
-    var K = window.KTXZ, admList = [], admBan = {}, banned = false, banInfo = null, selUid = '';
+    var K = window.KTXZ, admList = [], admBan = {}, banned = false, banInfo = null, selUid = '', GN = { stock: 'เกมหุ้น', runner: 'เกมวิ่งหมาป่า', all: 'ทุกเกม' }, selG = { stock: false, runner: false };
     function premUI() {}
     function fmtDate(ms) { try { return new Date(ms).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return new Date(ms).toDateString(); } }
     function leftTxt(ms) {
@@ -3084,17 +3090,17 @@ function remuxFmp4(ab) {
     }
     function banScr() {
       var o = document.getElementById('banScr');
-      var show = banned && banInfo && location.hash === '#stock';
+      var gm = location.hash === '#stock' ? 'stock' : (location.hash === '#runner' ? 'runner' : ''), bi = gm && banInfo ? banInfo[gm] : null, show = !!bi;
       if (!show) { if (o) o.hidden = true; return; }
       if (!o) {
         o = document.createElement('div'); o.id = 'banScr'; o.setAttribute('role', 'alert');
         o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font-size:18px;line-height:1.6';
-        o.innerHTML = '<b style="font-size:24px;color:#ff5a5a">คุณถูกแบนจากเกมหุ้น</b><span id="banTxt"></span><button class="sbtn" id="banBack" type="button">กลับหน้าแพลตฟอร์ม</button>';
+        o.innerHTML = '<b style="font-size:24px;color:#ff5a5a">คุณถูกแบน</b><span id="banTxt"></span><button class="sbtn" id="banBack" type="button">กลับหน้าแพลตฟอร์ม</button>';
         document.body.appendChild(o);
         o.querySelector('#banBack').addEventListener('click', function () { location.hash = 'platforms'; });
       }
       o.hidden = false;
-      o.querySelector('#banTxt').textContent = banInfo.perm ? 'ระยะเวลาแบน: ถาวร' : 'ระยะเวลาแบน: อีก ' + leftTxt(banInfo.until) + ' (ถึง ' + fmtDate(banInfo.until) + ')';
+      o.querySelector('#banTxt').textContent = 'ถูกแบนจาก' + GN[gm] + ' ' + (bi.perm ? 'ระยะเวลาแบน: ถาวร' : 'ระยะเวลาแบน: อีก ' + leftTxt(bi.until) + ' (ถึง ' + fmtDate(bi.until) + ')');
     }
     window.addEventListener('hashchange', banScr);
     function parseBan(d) {
@@ -3104,9 +3110,13 @@ function remuxFmp4(ab) {
     }
     function checkBan(u) {
       banned = false; banInfo = null;
-      return fb.fs.getDoc(fb.fs.doc(fb.db, 'banned', u.uid)).then(function (d) {
-        var bi = parseBan(d);
-        if (bi && bi.until > Date.now()) { banned = true; banInfo = bi; dirty = false; $('stSync').textContent = 'บัญชีนี้ถูกแบนจากเกมหุ้น'; }
+      var ids = [u.uid, u.uid + '_stock', u.uid + '_runner'];
+      return Promise.all(ids.map(function (id) { return fb.fs.getDoc(fb.fs.doc(fb.db, 'banned', id)).then(parseBan).catch(function () { return null; }); })).then(function (r) {
+        function act(x) { return x && x.until > Date.now() ? x : null; }
+        var all = act(r[0]);
+        banInfo = { stock: act(r[1]) || all, runner: act(r[2]) || all };
+        banned = !!banInfo.stock;
+        if (banned) { dirty = false; $('stSync').textContent = 'บัญชีนี้ถูกแบนจากเกมหุ้น'; }
         banScr(); if (window.runUI) window.runUI();
         return banned;
       }).catch(function () { return false; });
@@ -3128,16 +3138,18 @@ function remuxFmp4(ab) {
         fb.fs.getDocs(fb.fs.query(fb.fs.collection(fb.db, 'board'), fb.fs.orderBy('total', 'desc'), fb.fs.limit(100)))
       ]).then(function (r) {
         admBan = {}; admList = [];
-        r[0].forEach(function (d) { admBan[d.id] = parseBan({ exists: function () { return true; }, data: function () { return d.data(); } }); });
+        r[0].forEach(function (d) { var x = parseBan({ exists: function () { return true; }, data: function () { return d.data(); } }); x.uid = d.id.split('_')[0]; x.game = d.id.indexOf('_') > 0 ? d.id.split('_')[1] : 'all'; admBan[d.id] = x; });
         r[1].forEach(function (d) { admList.push({ id: d.id, name: d.data().name || '', total: d.data().total || 0 }); });
-        $('admBox').hidden = false; admRender();
+        return fb.fs.getDocs(fb.fs.query(fb.fs.collection(fb.db, 'runner'), fb.fs.orderBy('score', 'desc'), fb.fs.limit(100))).then(function (rr) {
+          rr.forEach(function (d) { if (!admList.some(function (p) { return p.id === d.id; })) admList.push({ id: d.id, name: d.data().name || '', total: 0 }); });
+        }).catch(function () {}).then(function () { $('admBox').hidden = false; admRender(); });
       }).catch(function () { $('admBox').hidden = true; });
     }
     function esc(t) { return String(t || ''); }
     function find(q) {
       q = q.trim().toLowerCase(); if (!q) return [];
       var all = admList.slice();
-      Object.keys(admBan).forEach(function (id) { if (!all.some(function (p) { return p.id === id; })) all.push({ id: id, name: admBan[id].name, total: 0 }); });
+      Object.keys(admBan).forEach(function (id) { var u = admBan[id].uid; if (!all.some(function (p) { return p.id === u; })) all.push({ id: u, name: admBan[id].name, total: 0 }); });
       var ex = all.filter(function (p) { return p.id.toLowerCase() === q || p.name.toLowerCase() === q; });
       if (ex.length) return ex;
       var out = all.filter(function (p) { return p.name.toLowerCase().indexOf(q) >= 0; });
@@ -3161,7 +3173,7 @@ function remuxFmp4(ab) {
       var ids = Object.keys(admBan), n = 0;
       ids.forEach(function (id) {
         var bi = admBan[id]; if (bi.until <= Date.now()) return; n++;
-        li(ul, (bi.name || '(ไม่มีชื่อ)') + ' · ' + id.slice(0, 8) + '… · ' + (bi.perm ? 'ถาวร' : 'อีก ' + leftTxt(bi.until)), 'ปลดแบน', function () { doUnban(id); });
+        li(ul, (bi.name || '(ไม่มีชื่อ)') + ' · ' + (GN[bi.game] || bi.game) + ' · ' + bi.uid.slice(0, 8) + '… · ' + (bi.perm ? 'ถาวร' : 'อีก ' + leftTxt(bi.until)), 'ปลดแบน', function () { doUnban(id); });
       });
       if (!n) li(ul, 'ตอนนี้ไม่มีคนถูกแบน');
     }
@@ -3182,7 +3194,7 @@ function remuxFmp4(ab) {
         ul.innerHTML = ''; var n = 0;
         r.forEach(function (d) {
           var v = d.data(), when = v.at && v.at.toMillis ? v.at.toMillis() : (isFinite(v.at) ? v.at : 0), t;
-          t = (v.act === 'unban' ? 'ปลดแบน' : (v.perm ? 'แบนถาวร' : 'แบน ' + (v.days || '?') + ' วัน')) + ' · ' + (v.name || '(ไม่มีชื่อ)') + ' · ' + String(v.uid || '').slice(0, 8) + '…' + (when ? ' · ' + new Date(when).toLocaleString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+          t = (GN[v.game] || 'ทุกเกม') + ' · ' + (v.act === 'unban' ? 'ปลดแบน' : (v.perm ? 'แบนถาวร' : 'แบน ' + (v.days || '?') + ' วัน')) + ' · ' + (v.name || '(ไม่มีชื่อ)') + ' · ' + String(v.uid || '').slice(0, 8) + '…' + (when ? ' · ' + new Date(when).toLocaleString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
           li(ul, t); n++;
         });
         if (!n) li(ul, 'ยังไม่มีประวัติ (เริ่มบันทึกตั้งแต่เวอร์ชันนี้)');
@@ -3192,36 +3204,53 @@ function remuxFmp4(ab) {
       var ul = $('admHist'); if (!fb) return;
       if (ul.hidden) { ul.hidden = false; this.textContent = 'ซ่อนประวัติ'; histLoad(); } else { ul.hidden = true; this.textContent = 'ดูประวัติการแบน'; }
     });
+    function selGames() { return ['stock', 'runner'].filter(function (k) { return selG[k]; }); }
+    function gbtn() { document.querySelectorAll('[data-bg]').forEach(function (b) { b.setAttribute('aria-pressed', selG[b.getAttribute('data-bg')] ? 'true' : 'false'); }); }
+    document.querySelectorAll('[data-bg]').forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-bg'); selG[k] = !selG[k]; gbtn(); }); });
+    $('admAllGames').addEventListener('click', function () { selG.stock = true; selG.runner = true; gbtn(); $('admMsg').textContent = 'เลือกทุกเกมแล้ว กดแบนตามจำนวนวัน หรือแบนถาวร ต่อได้เลย'; });
     function doBan(perm) {
       if (!fb) return;
+      var games = selGames(); if (!games.length) { $('admMsg').textContent = 'เลือกเกมที่จะแบนก่อน (เกมหุ้น / เกมวิ่งหมาป่า / แบนทุกเกม)'; return; }
       var p = pickOne($('admQ').value); if (!p) return;
       if (p.id === user.uid) { $('admMsg').textContent = 'แบนบัญชีตัวเองไม่ได้'; return; }
       var days = Math.floor(+$('admDays').value), until;
       if (perm) until = 4102444800000; else { if (!(days >= 1 && days <= 3650)) { $('admMsg').textContent = 'ใส่จำนวนวัน 1 ถึง 3650'; return; } until = Date.now() + days * 864e5; }
-      if (!confirm('แบน ' + (p.name || p.id) + (perm ? ' ถาวร' : ' ' + days + ' วัน') + ' ใช่ไหม')) return;
-      fb.fs.setDoc(fb.fs.doc(fb.db, 'banned', p.id), { name: p.name.slice(0, 16), until: until, perm: !!perm, at: fb.fs.serverTimestamp() })
-        .then(function () { return fb.fs.deleteDoc(fb.fs.doc(fb.db, 'board', p.id)).catch(function () {}); })
-        .then(function () { return logBan({ act: 'ban', uid: p.id, name: p.name.slice(0, 16), days: perm ? 0 : days, perm: !!perm, until: until }); })
-        .then(function () {
-          admBan[p.id] = { until: until, perm: !!perm, name: p.name }; selUid = ''; $('admQ').value = '';
-          admRender(); refreshLb(); if (!$('admHist').hidden) histLoad(); $('admMsg').textContent = 'แบน ' + (p.name || p.id) + (perm ? ' ถาวรแล้ว' : ' ' + days + ' วันแล้ว');
-        }).catch(function (er) { $('admMsg').textContent = 'ทำไม่สำเร็จ ' + errText(er); });
+      var gtxt = games.map(function (k) { return GN[k]; }).join(' + ');
+      if (!confirm('แบน ' + (p.name || p.id) + ' จาก ' + gtxt + (perm ? ' ถาวร' : ' ' + days + ' วัน') + ' ใช่ไหม')) return;
+      var chain = Promise.resolve();
+      games.forEach(function (k) {
+        chain = chain.then(function () { return fb.fs.setDoc(fb.fs.doc(fb.db, 'banned', p.id + '_' + k), { name: p.name.slice(0, 16), until: until, perm: !!perm, game: k, at: fb.fs.serverTimestamp() }); })
+          .then(function () { return fb.fs.deleteDoc(fb.fs.doc(fb.db, k === 'stock' ? 'board' : 'runner', p.id)).catch(function () {}); })
+          .then(function () { return logBan({ act: 'ban', game: k, uid: p.id, name: p.name.slice(0, 16), days: perm ? 0 : days, perm: !!perm, until: until }); })
+          .then(function () { admBan[p.id + '_' + k] = { until: until, perm: !!perm, name: p.name, uid: p.id, game: k }; });
+      });
+      chain.then(function () {
+        selUid = ''; $('admQ').value = ''; selG.stock = false; selG.runner = false; gbtn();
+        admRender(); refreshLb(); if (!$('admHist').hidden) histLoad(); $('admMsg').textContent = 'แบน ' + (p.name || p.id) + ' จาก ' + gtxt + (perm ? ' ถาวรแล้ว' : ' ' + days + ' วันแล้ว');
+      }).catch(function (er) { $('admMsg').textContent = 'ทำไม่สำเร็จ ' + errText(er); });
     }
-    function doUnban(id) {
+    function doUnban(ids) {
       if (!fb) return;
-      var nm = admBan[id] ? admBan[id].name : '';
-      fb.fs.deleteDoc(fb.fs.doc(fb.db, 'banned', id)).then(function () { delete admBan[id]; admRender(); $('admMsg').textContent = 'ปลดแบนแล้ว'; return logBan({ act: 'unban', uid: id, name: String(nm || '').slice(0, 16) }); }).then(function () { if (!$('admHist').hidden) histLoad(); })
-        .catch(function (er) { $('admMsg').textContent = 'ทำไม่สำเร็จ ' + errText(er); });
+      ids = [].concat(ids);
+      var chain = Promise.resolve();
+      ids.forEach(function (id) {
+        var x = admBan[id] || {};
+        chain = chain.then(function () { return fb.fs.deleteDoc(fb.fs.doc(fb.db, 'banned', id)); })
+          .then(function () { delete admBan[id]; return logBan({ act: 'unban', game: x.game || 'all', uid: x.uid || id.split('_')[0], name: String(x.name || '').slice(0, 16) }); });
+      });
+      chain.then(function () { admRender(); $('admMsg').textContent = 'ปลดแบนแล้ว'; if (!$('admHist').hidden) histLoad(); })
+        .catch(function (er) { admRender(); $('admMsg').textContent = 'ทำไม่สำเร็จ ' + errText(er); });
     }
     $('admQ').addEventListener('input', function () { selUid = ''; admRender(); });
     $('admBanDays').addEventListener('click', function () { doBan(false); });
     $('admBanPerm').addEventListener('click', function () { doBan(true); });
     $('admUnBtn').addEventListener('click', function () {
       var q = $('admUn').value.trim(); if (!q) { $('admMsg').textContent = 'พิมพ์ชื่อหรือรหัสบัญชีที่จะปลดแบน'; return; }
-      var m = find(q).filter(function (p) { return admBan.hasOwnProperty(p.id); });
+      var m = find(q).filter(function (p) { return Object.keys(admBan).some(function (k) { return admBan[k].uid === p.id; }); });
       if (!m.length) { $('admMsg').textContent = 'ไม่พบคนนี้ในรายชื่อที่ถูกแบน'; return; }
       if (m.length > 1) { $('admMsg').textContent = 'มีหลายคน กดปุ่ม ปลดแบน ในรายชื่อด้านล่างแทน'; return; }
-      $('admUn').value = ''; doUnban(m[0].id);
+      var ids = Object.keys(admBan).filter(function (k) { return admBan[k].uid === m[0].id; });
+      $('admUn').value = ''; doUnban(ids);
     });
     $('loginSkip').addEventListener('click', function () { try { sessionStorage.setItem('ktxzSkip', '1'); } catch (e) {} location.hash = 'platforms'; });
     $('backLogin').addEventListener('click', function () { location.hash = ''; });
