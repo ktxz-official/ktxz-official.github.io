@@ -431,6 +431,9 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
 .st-buy { border-color: #3dffa0 !important; color: #3dffa0 !important; }
 .st-sell { border-color: #ff5d7a !important; color: #ff5d7a !important; }
 .st .sbtn:disabled { opacity: 0.4; }
+.rn-cv { width: 100%; height: auto; display: block; background: #050d1f; border: 1px solid rgba(61, 139, 255, 0.4); touch-action: manipulation; user-select: none; }
+.rn-ctl { display: flex; gap: 10px; }
+.rn-ctl .sbtn { flex: 1; padding: 22px 0; font-size: 20px; touch-action: manipulation; user-select: none; }
 .st-box { border: 1px solid rgba(61, 139, 255, 0.4); background: rgba(10, 28, 62, 0.45); border-radius: 2px; padding: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
 .st-sub { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 .st-tabs { display: flex; gap: 8px; }
@@ -507,6 +510,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   <button type="button" data-go="enhance">ปรับแต่งรูป</button>
   <button type="button" data-go="mp3">แปลงเป็น MP3</button>
   <button type="button" data-go="stock">กราฟหุ้นจำลอง</button>
+  <button type="button" data-go="runner">เกมวิ่งหมาป่า</button>
   <button type="button" data-go="parts">แยกชิ้นส่วนรูป</button>
   <button type="button" data-go="login">บัญชี (เข้าสู่ระบบ)</button>
   <button type="button" data-go="report">แจ้งปัญหา</button>
@@ -867,6 +871,29 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
 
 <div class="wrap" id="view-premium" hidden></div>
 
+<div class="wrap" id="view-runner" hidden>
+  <header>
+    <button class="back" id="backRun" type="button">&larr; หน้าแพลตฟอร์ม</button>
+    <h1>เกมวิ่งหมาป่า</h1>
+    <p class="tagline">หมาป่าสีฟ้าวิ่งหนีน้ำแข็ง กดกระโดดข้ามหนาม กดหมอบลอดใต้ค้างคาว ยิ่งวิ่งไกลยิ่งเร็ว</p>
+  </header>
+  <div class="hud-label"><span>คะแนน <b id="rnScore">0</b></span><b>สูงสุด <span id="rnBest">0</span></b></div>
+  <div class="st">
+    <canvas class="rn-cv" id="rnCv" width="600" height="200" aria-label="เกมวิ่งหมาป่า"></canvas>
+    <div class="rn-ctl">
+      <button class="sbtn" id="rnJump" type="button">กระโดด</button>
+      <button class="sbtn" id="rnDuck" type="button">หมอบ (กดค้าง)</button>
+    </div>
+    <div class="row"><button class="sbtn" id="rnStart" type="button">เริ่มเล่น</button></div>
+    <p class="msg" id="rnMsg" role="status"></p>
+    <div class="st-box">
+      <div class="row" style="justify-content:space-between"><b>อันดับวิ่งไกล 20 อันดับแรก</b><button class="sbtn" id="rnRefresh" type="button">รีเฟรช</button></div>
+      <ol class="st-lb" id="rnLb"><li class="st-empty">กำลังโหลดอันดับ</li></ol>
+      <div id="rnLogin"><span class="st-sub">ล็อกอินก่อนถึงจะขึ้นอันดับได้ ถ้าไม่ล็อกอินก็เล่นได้ และเก็บคะแนนสูงสุดไว้ในเครื่อง</span> <button class="sbtn" id="rnGoLogin" type="button">ไปสมัคร/เข้าสู่ระบบ</button></div>
+    </div>
+  </div>
+</div>
+
 <div class="wrap" id="view-mp3" hidden>
   <header>
     <button class="back" id="backMp3" type="button">&larr; หน้าแพลตฟอร์ม</button>
@@ -1084,6 +1111,9 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     // OWNER: add a new block at the TOP of this list each time you update the site.
     // type: 'add' = เพิ่ม, 'del' = เอาออก, 'chg' = ปรับปรุง. Change "id" so visitors see the red dot again.
     var UPDATES = [
+      { id: '2026-12-20b', date: '20 ธ.ค. 2569', items: [
+        ['add', 'เกมวิ่งหมาป่า: กดกระโดดข้ามหนาม กดหมอบลอดค้างคาว มีอันดับวิ่งไกลสำหรับคนล็อกอิน'],
+      ] },
       { id: '2026-12-20a', date: '20 ธ.ค. 2569', items: [
         ['add', 'ยกเลิกระบบพรีเมียมและการเงิน ทุกเครื่องมือใช้ฟรีไม่จำกัด แยกชิ้นส่วนรูปปรับให้ตามขอบด้วยการระบายเขียว/แดง'],
       ] },
@@ -1273,6 +1303,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   var enhv = document.getElementById('view-enhance');
   var mp3v = document.getElementById('view-mp3');
   var stockv = document.getElementById('view-stock');
+  var runv = document.getElementById('view-runner');
   var premv = document.getElementById('view-premium');
   var loginv = document.getElementById('view-login');
   var partsv = document.getElementById('view-parts');
@@ -1297,8 +1328,8 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   function route() {
     var h = location.hash; if (h === '#premium') { location.hash = 'platforms'; return; }
     var view;
-    view = h === '#platforms' ? 'plats' : (h === '#report' ? 'report' : (h === '#cutout' ? 'cut' : (h === '#enhance' ? 'enh' : (h === '#mp3' ? 'mp3' : (h === '#stock' ? 'stock' : (h === '#premium' ? 'prem' : (h === '#login' ? 'login' : (h === '#parts' ? 'parts' : 'home'))))))));
-    var views = { home: home, plats: plats, report: rep3, cut: cutv, enh: enhv, mp3: mp3v, stock: stockv, prem: premv, login: loginv, parts: partsv };
+    view = h === '#platforms' ? 'plats' : (h === '#report' ? 'report' : (h === '#cutout' ? 'cut' : (h === '#enhance' ? 'enh' : (h === '#mp3' ? 'mp3' : (h === '#stock' ? 'stock' : (h === '#premium' ? 'prem' : (h === '#login' ? 'login' : (h === '#parts' ? 'parts' : (h === '#runner' ? 'run' : 'home')))))))));
+    var views = { home: home, plats: plats, report: rep3, cut: cutv, enh: enhv, mp3: mp3v, stock: stockv, prem: premv, login: loginv, parts: partsv, run: runv };
     Object.keys(views).forEach(function (k) { views[k].hidden = k !== view; });
     var el = views[view];
     el.classList.remove('enter');
@@ -1309,7 +1340,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     (function () { var slot = document.getElementById(view === 'login' ? 'acctSlotLogin' : 'acctSlotStock'), box = document.getElementById('stAcct'); if (slot && box && box.parentNode !== slot) slot.appendChild(box); })();
     menuBtn.hidden = view === 'home';
     Array.prototype.forEach.call(menuPanel.querySelectorAll('button'), function (b) {
-      var go = b.getAttribute('data-go'), cur = view === 'home' ? '' : (view === 'plats' ? 'platforms' : (view === 'cut' ? 'cutout' : (view === 'enh' ? 'enhance' : (view === 'mp3' ? 'mp3' : (view === 'stock' ? 'stock' : (view === 'prem' ? 'premium' : (view === 'login' ? 'login' : (view === 'parts' ? 'parts' : 'report'))))))));
+      var go = b.getAttribute('data-go'), cur = view === 'home' ? '' : (view === 'plats' ? 'platforms' : (view === 'cut' ? 'cutout' : (view === 'enh' ? 'enhance' : (view === 'mp3' ? 'mp3' : (view === 'stock' ? 'stock' : (view === 'prem' ? 'premium' : (view === 'login' ? 'login' : (view === 'parts' ? 'parts' : (view === 'run' ? 'runner' : 'report')))))))));
       if (go === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     busy = false;
@@ -2893,6 +2924,155 @@ function remuxFmp4(ab) {
     document.addEventListener('visibilitychange', function () { if (document.hidden && user && dirty) cloudSave(false); });
     window.addEventListener('pagehide', function () { if (user && dirty) cloudSave(false); });
     setAmode('in');
+    // ---- runner game (wolf) ----
+    (function () {
+      var rv = $('view-runner'), cv = $('rnCv'), g = cv.getContext('2d'), W = 600, H = 200, GY = 160;
+      var st = 'idle', last = 0, raf = 0, dist = 0, score = 0, best = 0, fr = 0, duck = false, py = 0, vy = 0, obs = [], nextGap = 0, speed = 0, stars = [], i;
+      try { best = +localStorage.getItem('ktxzRunBest') || 0; } catch (e) {}
+      for (i = 0; i < 24; i++) stars.push([Math.random() * W, Math.random() * 110, Math.random() < 0.3 ? 2 : 1]);
+      function msg(t) { $('rnMsg').textContent = t || ''; }
+      function hud() { $('rnScore').textContent = score; $('rnBest').textContent = best; }
+      function reset() { dist = 0; score = 0; py = 0; vy = 0; obs = []; nextGap = 500; speed = 260; fr = 0; hud(); }
+      function ph() { return duck && py === 0 ? 20 : 34; }
+      function jump() {
+        if (st === 'idle' || st === 'dead') { start(); return; }
+        if (st === 'run' && py === 0) vy = -620;
+      }
+      function start() { reset(); st = 'run'; msg(''); $('rnStart').textContent = 'เล่นใหม่'; last = 0; loop(); }
+      function spawn() {
+        var bird = score > 150 && Math.random() < 0.35, o;
+        if (bird) o = { t: 'b', x: W + 20, w: 34, h: 22, y: GY - 26 - 22 };
+        else { var n = 1 + Math.floor(Math.random() * 3), hh = 28 + Math.floor(Math.random() * 16); o = { t: 'c', x: W + 20, w: 16 * n, h: hh, y: GY - hh, n: n }; }
+        obs.push(o);
+        nextGap = speed * 0.75 + 130 + Math.random() * 260;
+      }
+      function die() {
+        st = 'dead'; $('rnStart').textContent = 'เล่นใหม่';
+        var sc = Math.min(score, 99999);
+        if (sc > best) { best = sc; try { localStorage.setItem('ktxzRunBest', String(best)); } catch (e) {} }
+        hud(); draw(); submit(sc);
+      }
+      function step(dt) {
+        speed = Math.min(620, 260 + score * 0.35);
+        dist += speed * dt; score = Math.floor(dist / 10); fr += dt * 12;
+        var grav = (duck && py < 0) ? 6000 : 2000;
+        if (py < 0 || vy < 0) { vy += grav * dt; py += vy * dt; if (py >= 0) { py = 0; vy = 0; } }
+        nextGap -= speed * dt;
+        if (nextGap <= 0 && (!obs.length || obs[obs.length - 1].x < W - 100)) spawn();
+        var h = ph(), px = 50, top = GY + py - h, hit = false;
+        for (i = obs.length - 1; i >= 0; i--) {
+          var o = obs[i]; o.x -= speed * dt;
+          if (o.x + o.w < -10) { obs.splice(i, 1); continue; }
+          if (px + 30 - 4 > o.x + 3 && px + 4 < o.x + o.w - 3 && GY + py - 3 > o.y + 3 && top + 3 < o.y + o.h - 3) hit = true;
+        }
+        if (hit) die();
+      }
+      function wolf() {
+        var x = 50, y = GY + py, d = duck && py === 0, leg = py < 0 ? 0 : (Math.floor(fr) % 2);
+        g.fillStyle = '#7cc4ff';
+        if (d) {
+          g.fillRect(x, y - 16, 32, 12); g.fillRect(x + 26, y - 20, 14, 12); g.fillRect(x + 36, y - 16, 6, 5);
+          g.beginPath(); g.moveTo(x + 28, y - 20); g.lineTo(x + 31, y - 27); g.lineTo(x + 34, y - 20); g.fill();
+          g.fillRect(x - 8, y - 14, 10, 5); g.fillRect(x + 4, y - 4, 5, 4 - 0); g.fillRect(x + 22, y - 4, 5, 4);
+          g.fillStyle = '#e8f4ff'; g.fillRect(x + 20, y - 8, 10, 4);
+          g.fillStyle = '#04122b'; g.fillRect(x + 33, y - 17, 2, 2);
+        } else {
+          g.fillRect(x + 2, y - 24, 22, 14); g.fillRect(x + 18, y - 34, 14, 14); g.fillRect(x + 28, y - 28, 7, 6);
+          g.beginPath(); g.moveTo(x + 20, y - 34); g.lineTo(x + 23, y - 42); g.lineTo(x + 26, y - 34); g.fill();
+          g.beginPath(); g.moveTo(x + 2, y - 22); g.lineTo(x - 10, y - 30); g.lineTo(x - 4, y - 16); g.fill();
+          g.fillStyle = '#e8f4ff'; g.fillRect(x + 14, y - 16, 10, 8);
+          g.fillStyle = '#7cc4ff';
+          g.fillRect(x + 4 + (leg ? 6 : 0), y - 10, 5, 10); g.fillRect(x + 18 - (leg ? 6 : 0), y - 10, 5, 10);
+          g.fillStyle = '#04122b'; g.fillRect(x + 27, y - 30, 2, 2);
+        }
+      }
+      function draw() {
+        g.fillStyle = '#050d1f'; g.fillRect(0, 0, W, H);
+        g.fillStyle = '#9fc4ff'; for (i = 0; i < stars.length; i++) g.fillRect(stars[i][0], stars[i][1], stars[i][2], stars[i][2]);
+        g.fillStyle = '#2a5db0'; g.fillRect(0, GY, W, 2);
+        g.fillStyle = '#1b3f7a'; var off = (dist * 0.8) % 80; for (i = -1; i < 9; i++) g.fillRect(i * 80 - off + 20, GY + 8, 20, 2);
+        for (i = 0; i < obs.length; i++) {
+          var o = obs[i];
+          if (o.t === 'c') {
+            g.fillStyle = '#ff9f43';
+            for (var k = 0; k < o.n; k++) { var cx = o.x + k * 16; g.beginPath(); g.moveTo(cx, GY); g.lineTo(cx + 8, GY - o.h + (k % 2) * 6); g.lineTo(cx + 16, GY); g.fill(); }
+          } else {
+            g.fillStyle = '#c9a8ff'; var fl = Math.floor(fr) % 2;
+            g.fillRect(o.x + 8, o.y + 8, 18, 8); g.beginPath(); g.moveTo(o.x + 8, o.y + 10); g.lineTo(o.x + 2, o.y + (fl ? 0 : 18)); g.lineTo(o.x + 18, o.y + 10); g.fill();
+            g.beginPath(); g.moveTo(o.x + 16, o.y + 10); g.lineTo(o.x + 28, o.y + (fl ? 0 : 18)); g.lineTo(o.x + 30, o.y + 10); g.fill();
+            g.fillStyle = '#fff'; g.fillRect(o.x + 6, o.y + 10, 2, 2);
+          }
+        }
+        wolf();
+        g.fillStyle = '#9fc4ff'; g.font = '16px sans-serif'; g.textAlign = 'right'; g.fillText(String(score), W - 12, 22);
+        g.textAlign = 'center';
+        if (st === 'idle') { g.fillStyle = '#e8f4ff'; g.font = '20px sans-serif'; g.fillText('กดกระโดดเพื่อเริ่ม', W / 2, 80); }
+        if (st === 'dead') { g.fillStyle = '#ff6b6b'; g.font = '26px sans-serif'; g.fillText('จบเกม', W / 2, 70); g.fillStyle = '#e8f4ff'; g.font = '18px sans-serif'; g.fillText('คะแนน ' + score, W / 2, 98); }
+      }
+      function loop() {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(function (t) {
+          if (st !== 'run') { draw(); return; }
+          if (rv.hidden || document.hidden) { last = 0; raf = 0; return; }
+          var dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016; last = t;
+          step(dt); hud(); draw(); if (st === 'run') loop();
+        });
+      }
+      function resume() { if (st === 'run' && !rv.hidden && !document.hidden) { last = 0; loop(); } }
+      document.addEventListener('visibilitychange', resume);
+      window.addEventListener('hashchange', function () {
+        if (rv.hidden) { if (st === 'run') st = 'idle'; return; }
+        runUI(); refreshRun(); draw();
+      });
+      $('rnJump').addEventListener('pointerdown', function (e) { e.preventDefault(); jump(); });
+      $('rnStart').addEventListener('click', function () { if (st !== 'run') start(); });
+      function dOn(e) { e.preventDefault(); duck = true; }
+      function dOff() { duck = false; }
+      $('rnDuck').addEventListener('pointerdown', dOn);
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { $('rnDuck').addEventListener(n, dOff); });
+      cv.addEventListener('pointerdown', function (e) { e.preventDefault(); jump(); });
+      document.addEventListener('keydown', function (e) {
+        if (rv.hidden) return;
+        if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); jump(); }
+        else if (e.code === 'ArrowDown') { e.preventDefault(); duck = true; }
+      });
+      document.addEventListener('keyup', function (e) { if (e.code === 'ArrowDown') duck = false; });
+      $('backRun').addEventListener('click', function () { location.hash = 'platforms'; });
+      $('rnGoLogin').addEventListener('click', function () { try { sessionStorage.setItem('ktxzBack', 'runner'); } catch (e) {} location.hash = 'login'; });
+      window.runUI = runUI;
+      function runUI() {
+        $('rnLogin').hidden = !!user;
+        if (user && banned) msg('บัญชีนี้ถูกแบน จึงขึ้นอันดับไม่ได้ (เล่นได้ตามปกติ)');
+      }
+      function submit(sc) {
+        if (!user || banned || !fb || sc <= 0) return;
+        var ref = fb.fs.doc(fb.db, 'runner', user.uid);
+        fb.fs.getDoc(ref).then(function (d) {
+          if (d.exists() && d.data().score >= sc) { refreshRun(); return; }
+          var name = (uname || user.displayName || 'ผู้เล่น').slice(0, 16);
+          return fb.fs.setDoc(ref, { name: name, score: sc, updatedAt: fb.fs.serverTimestamp() }).then(function () { msg('บันทึกคะแนนสูงสุดขึ้นอันดับแล้ว'); refreshRun(); });
+        }).catch(function (er) { msg('บันทึกอันดับไม่ได้ ' + errText(er)); });
+      }
+      function refreshRun() {
+        var ol = $('rnLb');
+        loadFb().then(function (f) {
+          if (!f) { ol.innerHTML = '<li class="st-empty">โหลดอันดับไม่ได้ ต้องต่อเน็ต</li>'; return; }
+          return f.fs.getDocs(f.fs.query(f.fs.collection(f.db, 'runner'), f.fs.orderBy('score', 'desc'), f.fs.limit(20))).then(function (snap) {
+            ol.innerHTML = '';
+            if (snap.empty) { ol.innerHTML = '<li class="st-empty">ยังไม่มีใครในอันดับ เป็นคนแรกเลย</li>'; return; }
+            var n = 0;
+            snap.forEach(function (d) {
+              n++; var v = d.data(), li = document.createElement('li'), a = document.createElement('b'), nm = document.createElement('span'), sc = document.createElement('span');
+              a.className = 'rk'; a.textContent = n; nm.className = 'nm'; nm.textContent = v.name || 'ผู้เล่น'; sc.className = 'sc'; sc.textContent = v.score;
+              if (user && d.id === user.uid) li.className = 'me';
+              li.appendChild(a); li.appendChild(nm); li.appendChild(sc); ol.appendChild(li);
+            });
+          });
+        }).catch(function () { ol.innerHTML = '<li class="st-empty">โหลดอันดับไม่ได้</li>'; });
+      }
+      $('rnRefresh').addEventListener('click', refreshRun);
+      reset(); draw(); runUI(); if (location.hash === '#runner') refreshRun();
+    })();
     // ---- ban system + owner room ----
     var K = window.KTXZ, admList = [], admBan = {}, banned = false, banInfo = null, selUid = '';
     function premUI() {}
@@ -2927,7 +3107,7 @@ function remuxFmp4(ab) {
       return fb.fs.getDoc(fb.fs.doc(fb.db, 'banned', u.uid)).then(function (d) {
         var bi = parseBan(d);
         if (bi && bi.until > Date.now()) { banned = true; banInfo = bi; dirty = false; $('stSync').textContent = 'บัญชีนี้ถูกแบนจากเกมหุ้น'; }
-        banScr();
+        banScr(); if (window.runUI) window.runUI();
         return banned;
       }).catch(function () { return false; });
     }
@@ -2937,7 +3117,7 @@ function remuxFmp4(ab) {
         var bk = ''; try { bk = sessionStorage.getItem('ktxzBack') || ''; sessionStorage.removeItem('ktxzBack'); } catch (e) {}
         K.toast('เข้าสู่ระบบแล้ว'); location.hash = bk || 'platforms';
       }
-      banned = false; banInfo = null; banScr();
+      banned = false; banInfo = null; banScr(); if (window.runUI) window.runUI();
       if (!u) { $('admBox').hidden = true; return; }
       admLoad();
     }
