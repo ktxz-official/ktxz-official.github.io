@@ -857,6 +857,8 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
       <div class="row"><button class="sbtn" id="admUnBtn" type="button">ปลดแบน</button></div>
       <b>คนที่ถูกแบนอยู่</b>
       <ul class="adm-list" id="admList"></ul>
+      <div class="row"><button class="sbtn" id="admHistBtn" type="button">ดูประวัติการแบน</button></div>
+      <ul class="adm-list" id="admHist" hidden></ul>
       <p class="msg" id="admMsg" role="status"></p>
     </div>
     <p class="gm-how" style="text-align:center">ราคาเปลี่ยนทุก 1 วินาที ขึ้นหรือลงโอกาสเท่ากัน ไม่มีใครรู้ว่าอันต่อไปจะเป็นอย่างไร ไม่ได้สมัครสมาชิก ข้อมูลเก็บในเครื่องนี้เท่านั้น</p>
@@ -2991,6 +2993,25 @@ function remuxFmp4(ab) {
       if (m.length > 1) { $('admMsg').textContent = 'มีหลายคนที่ชื่อใกล้เคียง กด "เลือก" คนที่ต้องการก่อน'; admRender(); return null; }
       return { id: m[0].id, name: m[0].name };
     }
+    function logBan(rec) {
+      try { rec.at = fb.fs.serverTimestamp(); return fb.fs.addDoc(fb.fs.collection(fb.db, 'banLog'), rec).catch(function () {}); } catch (e) { return Promise.resolve(); }
+    }
+    function histLoad() {
+      var ul = $('admHist'); ul.innerHTML = ''; li(ul, 'กำลังโหลด');
+      fb.fs.getDocs(fb.fs.query(fb.fs.collection(fb.db, 'banLog'), fb.fs.orderBy('at', 'desc'), fb.fs.limit(100))).then(function (r) {
+        ul.innerHTML = ''; var n = 0;
+        r.forEach(function (d) {
+          var v = d.data(), when = v.at && v.at.toMillis ? v.at.toMillis() : (isFinite(v.at) ? v.at : 0), t;
+          t = (v.act === 'unban' ? 'ปลดแบน' : (v.perm ? 'แบนถาวร' : 'แบน ' + (v.days || '?') + ' วัน')) + ' · ' + (v.name || '(ไม่มีชื่อ)') + ' · ' + String(v.uid || '').slice(0, 8) + '…' + (when ? ' · ' + new Date(when).toLocaleString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+          li(ul, t); n++;
+        });
+        if (!n) li(ul, 'ยังไม่มีประวัติ (เริ่มบันทึกตั้งแต่เวอร์ชันนี้)');
+      }).catch(function (er) { ul.innerHTML = ''; li(ul, 'โหลดประวัติไม่ได้ ' + errText(er)); });
+    }
+    $('admHistBtn').addEventListener('click', function () {
+      var ul = $('admHist'); if (!fb) return;
+      if (ul.hidden) { ul.hidden = false; this.textContent = 'ซ่อนประวัติ'; histLoad(); } else { ul.hidden = true; this.textContent = 'ดูประวัติการแบน'; }
+    });
     function doBan(perm) {
       if (!fb) return;
       var p = pickOne($('admQ').value); if (!p) return;
@@ -3000,14 +3021,16 @@ function remuxFmp4(ab) {
       if (!confirm('แบน ' + (p.name || p.id) + (perm ? ' ถาวร' : ' ' + days + ' วัน') + ' ใช่ไหม')) return;
       fb.fs.setDoc(fb.fs.doc(fb.db, 'banned', p.id), { name: p.name.slice(0, 16), until: until, perm: !!perm, at: fb.fs.serverTimestamp() })
         .then(function () { return fb.fs.deleteDoc(fb.fs.doc(fb.db, 'board', p.id)).catch(function () {}); })
+        .then(function () { return logBan({ act: 'ban', uid: p.id, name: p.name.slice(0, 16), days: perm ? 0 : days, perm: !!perm, until: until }); })
         .then(function () {
           admBan[p.id] = { until: until, perm: !!perm, name: p.name }; selUid = ''; $('admQ').value = '';
-          admRender(); refreshLb(); $('admMsg').textContent = 'แบน ' + (p.name || p.id) + (perm ? ' ถาวรแล้ว' : ' ' + days + ' วันแล้ว');
+          admRender(); refreshLb(); if (!$('admHist').hidden) histLoad(); $('admMsg').textContent = 'แบน ' + (p.name || p.id) + (perm ? ' ถาวรแล้ว' : ' ' + days + ' วันแล้ว');
         }).catch(function (er) { $('admMsg').textContent = 'ทำไม่สำเร็จ ' + errText(er); });
     }
     function doUnban(id) {
       if (!fb) return;
-      fb.fs.deleteDoc(fb.fs.doc(fb.db, 'banned', id)).then(function () { delete admBan[id]; admRender(); $('admMsg').textContent = 'ปลดแบนแล้ว'; })
+      var nm = admBan[id] ? admBan[id].name : '';
+      fb.fs.deleteDoc(fb.fs.doc(fb.db, 'banned', id)).then(function () { delete admBan[id]; admRender(); $('admMsg').textContent = 'ปลดแบนแล้ว'; return logBan({ act: 'unban', uid: id, name: String(nm || '').slice(0, 16) }); }).then(function () { if (!$('admHist').hidden) histLoad(); })
         .catch(function (er) { $('admMsg').textContent = 'ทำไม่สำเร็จ ' + errText(er); });
     }
     $('admQ').addEventListener('input', function () { selUid = ''; admRender(); });
