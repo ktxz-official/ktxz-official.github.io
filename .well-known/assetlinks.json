@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.ktxz_official.twa",
+        "sha256_cert_fingerprints": ["6E:08:94:8B:71:5F:86:CF:F7:27:A2:0B:A7:42:91:1E:1B:07:42:31:A3:FB:AB:F6:67:5E:EB:03:FC:3A:66:72"]
+      }
+    }]
