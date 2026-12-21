@@ -769,6 +769,8 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
         <button class="sbtn" id="ptClear" type="button">ล้างที่เลือก/เครื่องหมาย</button>
       </div>
       <div class="cutbox" id="ptBox"><div id="ptStage"><canvas id="ptCv" width="2" height="2"></canvas><canvas id="ptOv" width="2" height="2"></canvas></div></div>
+      <div class="row"><button class="sbtn" id="ptAuto" type="button">✨ ให้ AI แยกชิ้นส่วนอัตโนมัติ</button></div>
+      <span class="msg" style="text-align:left">กดปุ่มเดียว AI แยกเป็นชิ้นให้เอง (ครั้งแรกโหลดโมเดลต้องใช้เน็ต ใช้เวลาหลายนาทีบนมือถือ) ชื่อจะเป็น ชิ้น1 ชิ้น2 ... แล้วเปลี่ยนชื่อเองได้</span>
       <label class="sl"><input type="checkbox" id="ptAi"> ให้ AI ช่วยเลือก (แม่นกว่า ครั้งแรกต้องโหลดโมเดลก่อน ใช้เน็ต) ระบายเขียวบนส่วนที่เอา แดงบนส่วนที่ไม่เอา</label>
       <p class="msg" id="ptInfo"></p>
       <div class="row" id="ptNames"></div>
@@ -3433,15 +3435,39 @@ function remuxFmp4(ab) {
       "      for (k = 0; k < o.length; k++) o[k] = d[best * hh * ww + k] ? 255 : 0;\n" +
       "      self.postMessage({ type: 'mask', data: o.buffer, w: ww, h: hh }, [o.buffer]);\n" +
       "    }\n" +
+      "    if (m.type === 'auto') {\n" +
+      "      var rs2 = inp.reshaped_input_sizes[0], res = [], sigs = [], tr = [], q, k2, a, b2;\n" +
+      "      for (q = 0; q < m.pts.length; q++) {\n" +
+      "        var ip2 = new lib.Tensor('float32', new Float32Array([m.pts[q][0] * rs2[1], m.pts[q][1] * rs2[0]]), [1, 1, 1, 2]);\n" +
+      "        var il2 = new lib.Tensor('int64', new BigInt64Array([1n]), [1, 1, 1]);\n" +
+      "        var o2 = await model(Object.assign({}, emb, { input_points: ip2, input_labels: il2 }));\n" +
+      "        var mm = await proc.post_process_masks(o2.pred_masks, inp.original_sizes, inp.reshaped_input_sizes);\n" +
+      "        var mk2 = mm[0], dm = mk2.dims, h2 = dm[dm.length - 2], w2 = dm[dm.length - 1], sc2 = o2.iou_scores.data, dd = mk2.data;\n" +
+      "        for (k2 = 0; k2 < 3 && k2 < sc2.length; k2++) {\n" +
+      "          if (sc2[k2] < 0.72) continue;\n" +
+      "          var bm = new Uint8Array(h2 * w2), ar = 0, sg = new Uint8Array(1024), off = k2 * h2 * w2, y2, x2;\n" +
+      "          for (a = 0; a < bm.length; a++) if (dd[off + a]) { bm[a] = 1; ar++; }\n" +
+      "          if (ar < h2 * w2 * 0.004 || ar > h2 * w2 * 0.7) continue;\n" +
+      "          for (y2 = 0; y2 < 32; y2++) for (x2 = 0; x2 < 32; x2++) sg[y2 * 32 + x2] = bm[Math.floor((y2 + 0.5) * h2 / 32) * w2 + Math.floor((x2 + 0.5) * w2 / 32)];\n" +
+      "          var dup = false;\n" +
+      "          for (b2 = 0; b2 < sigs.length && !dup; b2++) { var it = 0, un = 0; for (a = 0; a < 1024; a++) { if (sg[a] && sigs[b2][a]) it++; if (sg[a] || sigs[b2][a]) un++; } if (un && it / un > 0.8) dup = true; }\n" +
+      "          if (dup) continue;\n" +
+      "          sigs.push(sg); res.push({ d: bm, area: ar, score: sc2[k2] }); tr.push(bm.buffer);\n" +
+      "        }\n" +
+      "        self.postMessage({ type: 'prog', i: q + 1, n: m.pts.length, c: res.length });\n" +
+      "      }\n" +
+      "      self.postMessage({ type: 'autodone', masks: res, w: w2, h: h2 }, tr);\n" +
+      "    }\n" +
       "  } catch (err) { model = null; emb = null; self.postMessage({ type: 'error', msg: String((err && err.message) || err) }); }\n" +
       "};\n";
-    var aiW = null, aiP = null, aiBad = false, aiEmbOk = false, aiPct = -1, aiSend = { w: 0, h: 0 };
+    var aiProg = null, aiW = null, aiP = null, aiBad = false, aiEmbOk = false, aiPct = -1, aiSend = { w: 0, h: 0 };
     function aiWorker() {
       if (aiW) return aiW;
       aiW = new Worker(URL.createObjectURL(new Blob([SSRC], { type: 'text/javascript' })), { type: 'module' });
       aiW.onmessage = function (ev) {
         var m = ev.data;
         if (m.type === 'progress') { aiPct = m.p; return; }
+        if (m.type === 'prog') { aiProg = m; return; }
         if (!aiP) return;
         var p = aiP; aiP = null;
         if (m.type === 'error') p.fail(new Error(m.msg)); else p.ok(m);
@@ -3486,6 +3512,56 @@ function remuxFmp4(ab) {
         msg('AI ใช้ไม่ได้ในเครื่องนี้ (' + String((e && e.message) || e).slice(0, 80) + ') สลับไปใช้แบบตามขอบธรรมดาให้แล้ว ต้องระบายสีแดงด้วย');
       }
     }
+    async function runAuto() {
+      if (!src || busy) return;
+      if (layers.length >= 30) { msg('เลเยอร์ครบ 30 ชิ้นแล้ว'); return; }
+      busy = true; aiProg = null;
+      var tm = null, t0 = Date.now();
+      try {
+        tm = setInterval(function () {
+          var t = Math.round((Date.now() - t0) / 1000);
+          msg(!aiEmbOk ? 'กำลังเตรียม AI ครั้งแรก ' + (aiPct >= 0 ? aiPct + '% ' : '') + t + ' วินาที (ครั้งต่อไปจะเร็วกว่า)' : (aiProg ? 'AI กำลังแยก ' + aiProg.i + '/' + aiProg.n + ' เจอ ' + aiProg.c + ' ชิ้น ' : 'AI กำลังอ่านรูป ') + t + ' วินาที');
+        }, 500);
+        if (!aiEmbOk) {
+          var s = Math.min(1, 1024 / Math.max(W, H)), sw = Math.max(1, Math.round(W * s)), sh = Math.max(1, Math.round(H * s));
+          var c = document.createElement('canvas'); c.width = sw; c.height = sh;
+          c.getContext('2d').drawImage(cv, 0, 0, sw, sh);
+          var px = c.getContext('2d').getImageData(0, 0, sw, sh).data.buffer;
+          aiSend = { w: sw, h: sh };
+          await aiAsk({ type: 'embed', pixels: px, w: sw, h: sh }, [px]);
+          aiEmbOk = true;
+        }
+        var g = 7, pts = [], gx, gy, i, x, y, N = W * H;
+        for (gy = 0; gy < g; gy++) for (gx = 0; gx < g; gx++) {
+          x = Math.min(W - 1, Math.floor((gx + 0.5) * W / g)); y = Math.min(H - 1, Math.floor((gy + 0.5) * H / g));
+          if (src.data[(y * W + x) * 4 + 3] >= 16) pts.push([(x + 0.5) / W, (y + 0.5) / H]);
+        }
+        if (!pts.length) throw new Error('รูปว่าง');
+        var r = await aiAsk({ type: 'auto', pts: pts });
+        clearInterval(tm);
+        msg('กำลังจัดเป็นชิ้น');
+        var mw = r.w, mh = r.h, ms = r.masks.slice().sort(function (a, b) { return b.area - a.area; }).slice(0, 28);
+        if (!ms.length) { busy = false; msg('AI หาชิ้นส่วนไม่เจอ ลองรูปที่ตัวละครชัดกว่านี้'); return; }
+        var low = new Uint8Array(mw * mh), k, a, areas = new Uint32Array(ms.length + 1);
+        for (k = 0; k < ms.length; k++) { var d = new Uint8Array(ms[k].d); for (a = 0; a < low.length; a++) if (d[a]) low[a] = k + 1; }
+        var lb = new Uint8Array(N), cnt = new Uint32Array(ms.length + 1);
+        for (y = 0; y < H; y++) { var sy = Math.min(mh - 1, Math.floor(y * mh / H)); for (x = 0; x < W; x++) { i = y * W + x; if (src.data[i * 4 + 3] < 16) continue; var v = low[sy * mw + Math.min(mw - 1, Math.floor(x * mw / W))]; lb[i] = v; cnt[v]++; } }
+        var made = 0, base = layers.length, restN = cnt[0], lyr = [];
+        for (k = 1; k <= ms.length; k++) {
+          if (cnt[k] < N * 0.002 || base + made >= 30) { restN += cnt[k]; if (cnt[k]) for (i = 0; i < N; i++) if (lb[i] === k) lb[i] = 0; continue; }
+          var out = new ImageData(W, H), od = out.data, sd = src.data;
+          for (i = 0; i < N; i++) if (lb[i] === k) { var p = i * 4; od[p] = sd[p]; od[p + 1] = sd[p + 1]; od[p + 2] = sd[p + 2]; od[p + 3] = sd[p + 3]; }
+          lyr.push(await toLayer(out, 'ชิ้น' + (base + made + 1), null)); made++;
+        }
+        for (k = 0; k < lyr.length; k++) layers.push(lyr[k]);
+        renderList(); updateCount(); busy = false;
+        msg('AI แยกให้ ' + made + ' ชิ้น ดูในรายการด้านล่าง เปลี่ยนชื่อหรือลบชิ้นที่ไม่เอาได้ ส่วนที่ AI ไม่ได้แยกกดปุ่ม "เพิ่มส่วนที่เหลือ"');
+      } catch (e) {
+        clearInterval(tm); busy = false; aiBad = true; aiEmbOk = false; aiW = null; aiP = null;
+        msg('AI ใช้ไม่ได้ในเครื่องนี้ (' + String((e && e.message) || e).slice(0, 80) + ') ต้องใช้เน็ตและมือถือที่แรมพอ');
+      }
+    }
+    $('ptAuto').addEventListener('click', runAuto);
     function buildG() {
       var d = src.data, N = W * H, Y = new Uint8Array(N), C = new Uint8Array(N), i, x, y;
       for (i = 0; i < N; i++) { var p = i * 4; Y[i] = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8; C[i] = (d[p] - d[p + 2] + 255) >> 1; }
