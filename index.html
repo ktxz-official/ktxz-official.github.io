@@ -769,7 +769,9 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
         <button class="sbtn" id="ptClear" type="button">ล้างที่เลือก/เครื่องหมาย</button>
       </div>
       <div class="cutbox" id="ptBox"><div id="ptStage"><canvas id="ptCv" width="2" height="2"></canvas><canvas id="ptOv" width="2" height="2"></canvas></div></div>
+      <label class="sl"><input type="checkbox" id="ptAi"> ให้ AI ช่วยเลือก (แม่นกว่า ครั้งแรกต้องโหลดโมเดลก่อน ใช้เน็ต) ระบายเขียวบนส่วนที่เอา แดงบนส่วนที่ไม่เอา</label>
       <p class="msg" id="ptInfo"></p>
+      <div class="row" id="ptNames"></div>
       <div class="row">
         <input type="text" id="ptName" maxlength="20" placeholder="ชื่อชิ้น เช่น ตา ผม เสื้อ" autocomplete="off" style="flex:1 1 160px">
         <button class="sbtn" id="ptCut" type="button">ตัดเป็นเลเยอร์</button>
@@ -3292,7 +3294,7 @@ function remuxFmp4(ab) {
           W = Math.max(1, Math.round(im.naturalWidth * s)); H = Math.max(1, Math.round(im.naturalHeight * s));
           cv.width = ov.width = W; cv.height = ov.height = H;
           cx.clearRect(0, 0, W, H); cx.drawImage(im, 0, 0, W, H);
-          src = cx.getImageData(0, 0, W, H); sel = new Uint8Array(W * H); lab = new Uint8Array(W * H); G = null; ovd = ox.createImageData(W, H);
+          src = cx.getImageData(0, 0, W, H); sel = new Uint8Array(W * H); lab = new Uint8Array(W * H); G = null; aiEmbOk = false; ovd = ox.createImageData(W, H);
           layers = []; ox.clearRect(0, 0, W, H);
           $('ptEmpty').hidden = true; $('ptMain').hidden = false; applyZoom(); renderList(); updateCount();
           msg('โหลดรูปแล้ว ขนาดทำงาน ' + W + '×' + H + (s < 1 ? ' (ย่อให้พอดีกับเครื่อง)' : ''));
@@ -3386,9 +3388,104 @@ function remuxFmp4(ab) {
     stage.addEventListener('pointercancel', function (e) { if (drag && e.pointerId === drag.id) { var wasBrush = !!drag.last; drag = null; if (wasBrush) { if (tool === 'fg' || tool === 'bg') runWs(); else updateCount(); } } });
 
     // selection tools
+    (function () {
+      var box = $('ptNames');
+      ['ผม', 'หัว', 'หู', 'ดวงตา', 'ปาก', 'แว่นตา', 'เสื้อ', 'ลำตัว', 'แขนซ้าย', 'แขนขวา', 'มือซ้าย', 'มือขวา', 'กางเกง', 'ขาซ้าย', 'ขาขวา', 'หาง', 'พื้นหลัง'].forEach(function (t) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'sbtn'; b.textContent = t;
+        b.addEventListener('click', function () { $('ptName').value = t; });
+        box.appendChild(b);
+      });
+    })();
     $('ptClear').addEventListener('click', function () { if (!src) return; sel.fill(0); lab.fill(0); paintAll(); updateCount(); });
 
     // edge map + marker watershed: green/red scribbles -> selection that follows the outlines
+    // ---- optional AI selection (SlimSAM in a background worker) ----
+    var SSRC = "var lib, model, proc, emb = null, inp = null;\n" +
+      "async function load() {\n" +
+      "  if (model) return;\n" +
+      "  lib = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js');\n" +
+      "  lib.env.allowLocalModels = false;\n" +
+      "  try { lib.env.backends.onnx.wasm.numThreads = 1; lib.env.backends.onnx.wasm.proxy = false; } catch (x) {}\n" +
+      "  var pg = function (e) { if (e && e.status === 'progress' && typeof e.progress === 'number') self.postMessage({ type: 'progress', p: Math.round(e.progress) }); };\n" +
+      "  model = await lib.SamModel.from_pretrained('Xenova/slimsam-77-uniform', { progress_callback: pg });\n" +
+      "  proc = await lib.AutoProcessor.from_pretrained('Xenova/slimsam-77-uniform');\n" +
+      "}\n" +
+      "self.onmessage = async function (ev) {\n" +
+      "  var m = ev.data;\n" +
+      "  try {\n" +
+      "    await load();\n" +
+      "    if (m.type === 'load') { self.postMessage({ type: 'ready' }); return; }\n" +
+      "    if (m.type === 'embed') {\n" +
+      "      var img = new lib.RawImage(new Uint8ClampedArray(m.pixels), m.w, m.h, 4);\n" +
+      "      inp = await proc(img); emb = await model.get_image_embeddings(inp);\n" +
+      "      self.postMessage({ type: 'embedded' }); return;\n" +
+      "    }\n" +
+      "    if (m.type === 'decode') {\n" +
+      "      var rs = inp.reshaped_input_sizes[0], pts = [], lbl = [], k;\n" +
+      "      for (k = 0; k < m.points.length; k++) { pts.push(m.points[k][0] * rs[1], m.points[k][1] * rs[0]); lbl.push(BigInt(m.points[k][2])); }\n" +
+      "      var ip = new lib.Tensor('float32', new Float32Array(pts), [1, 1, m.points.length, 2]);\n" +
+      "      var il = new lib.Tensor('int64', new BigInt64Array(lbl), [1, 1, m.points.length]);\n" +
+      "      var out = await model(Object.assign({}, emb, { input_points: ip, input_labels: il }));\n" +
+      "      var masks = await proc.post_process_masks(out.pred_masks, inp.original_sizes, inp.reshaped_input_sizes);\n" +
+      "      var mk = masks[0], dims = mk.dims, hh = dims[dims.length - 2], ww = dims[dims.length - 1], sc = out.iou_scores.data, best = 0;\n" +
+      "      for (k = 1; k < sc.length; k++) if (sc[k] > sc[best]) best = k;\n" +
+      "      var d = new Uint8Array(mk.data.buffer ? mk.data : mk.data), o = new Uint8Array(hh * ww);\n" +
+      "      for (k = 0; k < o.length; k++) o[k] = d[best * hh * ww + k] ? 255 : 0;\n" +
+      "      self.postMessage({ type: 'mask', data: o.buffer, w: ww, h: hh }, [o.buffer]);\n" +
+      "    }\n" +
+      "  } catch (err) { model = null; emb = null; self.postMessage({ type: 'error', msg: String((err && err.message) || err) }); }\n" +
+      "};\n";
+    var aiW = null, aiP = null, aiBad = false, aiEmbOk = false, aiPct = -1, aiSend = { w: 0, h: 0 };
+    function aiWorker() {
+      if (aiW) return aiW;
+      aiW = new Worker(URL.createObjectURL(new Blob([SSRC], { type: 'text/javascript' })), { type: 'module' });
+      aiW.onmessage = function (ev) {
+        var m = ev.data;
+        if (m.type === 'progress') { aiPct = m.p; return; }
+        if (!aiP) return;
+        var p = aiP; aiP = null;
+        if (m.type === 'error') p.fail(new Error(m.msg)); else p.ok(m);
+      };
+      aiW.onerror = function (ev) { var p = aiP; aiP = null; aiW = null; aiEmbOk = false; if (p) p.fail(new Error((ev && ev.message) || 'worker')); };
+      return aiW;
+    }
+    function aiAsk(m, transfer) {
+      return new Promise(function (ok, fail) { if (aiP) { fail(new Error('busy')); return; } aiP = { ok: ok, fail: fail }; aiWorker().postMessage(m, transfer || []); });
+    }
+    function pickPts(val, label, maxN) {
+      var N = W * H, idx = [], i, out = [], st;
+      for (i = 0; i < N; i++) if (lab[i] === val) idx.push(i);
+      if (!idx.length) return out;
+      st = Math.max(1, Math.floor(idx.length / maxN));
+      for (i = 0; i < idx.length && out.length < maxN; i += st) out.push([(idx[i] % W + 0.5) / W, (Math.floor(idx[i] / W) + 0.5) / H, label]);
+      return out;
+    }
+    async function runAi() {
+      busy = true;
+      var tm = null, t0 = Date.now();
+      try {
+        tm = setInterval(function () { msg((aiEmbOk ? 'AI กำลังเลือก ' : 'กำลังเตรียม AI ครั้งแรก ' + (aiPct >= 0 ? aiPct + '% ' : '') + '(ครั้งต่อไปจะเร็วกว่า) ') + Math.round((Date.now() - t0) / 1000) + ' วินาที'); }, 500);
+        if (!aiEmbOk) {
+          var s = Math.min(1, 1024 / Math.max(W, H)), sw = Math.max(1, Math.round(W * s)), sh = Math.max(1, Math.round(H * s));
+          var c = document.createElement('canvas'); c.width = sw; c.height = sh;
+          c.getContext('2d').drawImage(cv, 0, 0, sw, sh);
+          var px = c.getContext('2d').getImageData(0, 0, sw, sh).data.buffer;
+          aiSend = { w: sw, h: sh };
+          await aiAsk({ type: 'embed', pixels: px, w: sw, h: sh }, [px]);
+          aiEmbOk = true;
+        }
+        var pts = pickPts(1, 1, 6).concat(pickPts(2, 0, 4));
+        var r = await aiAsk({ type: 'decode', points: pts });
+        var mw = r.w, mh = r.h, md = new Uint8Array(r.data), i, x, y;
+        for (y = 0; y < H; y++) { var sy = Math.min(mh - 1, Math.floor(y * mh / H)); for (x = 0; x < W; x++) { var sx = Math.min(mw - 1, Math.floor(x * mw / W)); sel[y * W + x] = (md[sy * mw + sx] && src.data[(y * W + x) * 4 + 3] >= 16) ? 255 : 0; } }
+        clearInterval(tm); busy = false;
+        paintAll(); updateCount(); msg('AI เลือกให้แล้ว ถ้ายังไม่ตรง ระบายเขียว/แดงเพิ่มตรงจุดนั้น');
+      } catch (e) {
+        clearInterval(tm); busy = false; aiBad = true; aiEmbOk = false; aiW = null;
+        runWsCore();
+        msg('AI ใช้ไม่ได้ในเครื่องนี้ (' + String((e && e.message) || e).slice(0, 80) + ') สลับไปใช้แบบตามขอบธรรมดาให้แล้ว ต้องระบายสีแดงด้วย');
+      }
+    }
     function buildG() {
       var d = src.data, N = W * H, Y = new Uint8Array(N), C = new Uint8Array(N), i, x, y;
       for (i = 0; i < N; i++) { var p = i * 4; Y[i] = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8; C[i] = (d[p] - d[p + 2] + 255) >> 1; }
@@ -3401,6 +3498,11 @@ function remuxFmp4(ab) {
       for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) { i = y * W + x; var g1 = sob(Y, i), g2 = sob(C, i), g = g1 > g2 ? g1 : g2; G[i] = g > 255 ? 255 : g; }
     }
     function runWs() {
+      if (!src || busy) return;
+      if ($('ptAi').checked && !aiBad) { runAi(); return; }
+      runWsCore();
+    }
+    function runWsCore() {
       if (!src || busy) return;
       var N = W * H, hasF = false, hasB = false, i;
       for (i = 0; i < N; i++) { if (lab[i] === 1) hasF = true; else if (lab[i] === 2) hasB = true; if (hasF && hasB) break; }
