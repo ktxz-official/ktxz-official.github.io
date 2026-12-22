@@ -850,31 +850,6 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
       <ol class="st-lb" id="stLb"><li class="st-empty">กำลังโหลดอันดับ</li></ol>
       <span class="st-sub">จัดอันดับจากมูลค่ารวม (เงินสด + หุ้น) ของเงินจำลอง เฉพาะคนที่สมัครและเข้าสู่ระบบ</span>
     </div>
-    <div class="st-box" id="admBox" hidden>
-      <b>ห้องเจ้าของ: แบนผู้เล่น</b>
-      <span class="st-sub">พิมพ์ชื่อผู้เล่น หรือวางรหัสบัญชี แล้วเลือกจำนวนวันที่จะแบน </span>
-      <input type="text" id="admQ" placeholder="ชื่อผู้เล่น หรือรหัสบัญชี" autocapitalize="none">
-      <ul class="adm-list" id="admFound"></ul>
-      <b>แบนจากเกมไหน</b>
-      <div class="row">
-        <button class="sbtn" data-bg="stock" type="button" aria-pressed="false">เกมหุ้น</button>
-        <button class="sbtn" data-bg="runner" type="button" aria-pressed="false">เกมวิ่งหมาป่า</button>
-        <button class="sbtn" id="admAllGames" type="button">แบนทุกเกม</button>
-      </div>
-      <label class="sl">จำนวนวันที่แบน <input type="number" id="admDays" min="1" max="3650" value="1" inputmode="numeric" style="width:90px"></label>
-      <div class="row">
-        <button class="sbtn" id="admBanDays" type="button">แบนตามจำนวนวัน</button>
-        <button class="sbtn" id="admBanPerm" type="button">แบนถาวร</button>
-      </div>
-      <b>ปลดแบน</b>
-      <input type="text" id="admUn" placeholder="ชื่อผู้เล่น หรือรหัสบัญชีที่จะปลดแบน" autocapitalize="none">
-      <div class="row"><button class="sbtn" id="admUnBtn" type="button">ปลดแบน</button></div>
-      <b>คนที่ถูกแบนอยู่</b>
-      <ul class="adm-list" id="admList"></ul>
-      <div class="row"><button class="sbtn" id="admHistBtn" type="button">ดูประวัติการแบน</button></div>
-      <ul class="adm-list" id="admHist" hidden></ul>
-      <p class="msg" id="admMsg" role="status"></p>
-    </div>
     <p class="gm-how" style="text-align:center">ราคาเปลี่ยนทุก 1 วินาที ขึ้นหรือลงโอกาสเท่ากัน ไม่มีใครรู้ว่าอันต่อไปจะเป็นอย่างไร ไม่ได้สมัครสมาชิก ข้อมูลเก็บในเครื่องนี้เท่านั้น</p>
   </div>
 </div>
@@ -960,6 +935,31 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     <button class="open" id="rSend" type="submit">ส่งข้อความ</button>
     <p class="rmsg" id="rMsg" role="status" aria-live="polite"></p>
   </form>
+    <div class="st-box" id="admBox" hidden>
+      <b>ห้องเจ้าของ: แบนผู้เล่น</b>
+      <span class="st-sub">พิมพ์ชื่อผู้เล่น หรือวางรหัสบัญชี แล้วเลือกจำนวนวันที่จะแบน </span>
+      <input type="text" id="admQ" placeholder="ชื่อผู้เล่น หรือรหัสบัญชี" autocapitalize="none">
+      <ul class="adm-list" id="admFound"></ul>
+      <b>แบนจากเกมไหน</b>
+      <div class="row">
+        <button class="sbtn" data-bg="stock" type="button" aria-pressed="false">เกมหุ้น</button>
+        <button class="sbtn" data-bg="runner" type="button" aria-pressed="false">เกมวิ่งหมาป่า</button>
+        <button class="sbtn" id="admAllGames" type="button">แบนทุกเกม</button>
+      </div>
+      <label class="sl">จำนวนวันที่แบน <input type="number" id="admDays" min="1" max="3650" value="1" inputmode="numeric" style="width:90px"></label>
+      <div class="row">
+        <button class="sbtn" id="admBanDays" type="button">แบนตามจำนวนวัน</button>
+        <button class="sbtn" id="admBanPerm" type="button">แบนถาวร</button>
+      </div>
+      <b>ปลดแบน</b>
+      <input type="text" id="admUn" placeholder="ชื่อผู้เล่น หรือรหัสบัญชีที่จะปลดแบน" autocapitalize="none">
+      <div class="row"><button class="sbtn" id="admUnBtn" type="button">ปลดแบน</button></div>
+      <b>คนที่ถูกแบนอยู่</b>
+      <ul class="adm-list" id="admList"></ul>
+      <div class="row"><button class="sbtn" id="admHistBtn" type="button">ดูประวัติการแบน</button></div>
+      <ul class="adm-list" id="admHist" hidden></ul>
+      <p class="msg" id="admMsg" role="status"></p>
+    </div>
 </div>
 
 <script>
