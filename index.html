@@ -436,6 +436,17 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
 .rn-ctl { display: flex; gap: 10px; }
 .rn-ctl .sbtn { flex: 1; padding: 22px 0; font-size: 20px; touch-action: manipulation; user-select: none; }
 .st-box { border: 1px solid rgba(61, 139, 255, 0.4); background: rgba(10, 28, 62, 0.45); border-radius: 2px; padding: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.pf-head { display: flex; align-items: center; gap: 12px; }
+.pf-av { width: 64px; height: 64px; border-radius: 50%; flex: none; border: 2px solid rgba(61, 139, 255, 0.7); background: rgba(10, 28, 62, 0.8) center / cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; color: #bfe0ff; box-shadow: 0 0 14px rgba(61, 139, 255, 0.35); }
+.pf-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pf-name { font-size: 18px; word-break: break-word; }
+.pf-form { display: flex; flex-direction: column; gap: 8px; }
+.st-tabs2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.st-tabs2 button { font: inherit; color: var(--text, #dbe8ff); background: rgba(10, 28, 62, 0.55); border: 1px solid rgba(61, 139, 255, 0.4); border-radius: 2px; padding: 6px 4px; min-height: 44px; display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer; }
+.st-tabs2 button b { font-size: 13px; letter-spacing: 0.5px; }
+.st-tabs2 button small { font-size: 11px; }
+.st-tabs2 button[aria-pressed="true"] { border-color: #5fb0ff; background: rgba(38, 96, 190, 0.55); box-shadow: 0 0 10px rgba(61, 139, 255, 0.45); }
+.st-tabs2 .up { color: #3dffa0; } .st-tabs2 .dn { color: #ff5d7a; }
 .st-sub { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 .st-tabs { display: flex; gap: 8px; }
 .st form { display: flex; flex-direction: column; gap: 8px; }
@@ -512,8 +523,9 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   <button type="button" data-go="mp3">แปลงเป็น MP3</button>
   <button type="button" data-go="stock">กราฟหุ้นจำลอง</button>
   <button type="button" data-go="runner">เกมวิ่งหมาป่า</button>
+  <button type="button" data-go="rank">จัดอันดับผู้เล่น</button>
   <button type="button" data-go="parts">แยกชิ้นส่วนรูป</button>
-  <button type="button" data-go="login">บัญชี (เข้าสู่ระบบ)</button>
+  <button type="button" data-go="login">โปรไฟล์ / เข้าสู่ระบบ</button>
   <button type="button" data-go="report">แจ้งปัญหา</button>
 </nav>
 
@@ -815,7 +827,23 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
         </form>
       </div>
       <div id="stIn" hidden>
-        <div>สวัสดี <b id="stUser"></b></div>
+        <div class="pf-head"><div class="pf-av" id="pfAv" aria-hidden="true"></div><div class="pf-info"><b id="stUser" class="pf-name"></b><span class="st-sub" id="pfBio"></span></div></div>
+        <div class="row"><button class="sbtn" id="pfEdit" type="button">แก้ไขโปรไฟล์</button></div>
+        <div id="pfForm" class="pf-form" hidden>
+          <span class="st-sub">ชื่อที่แสดงเปลี่ยนไม่ได้</span>
+          <label class="st-sub" for="pfBioIn">แนะนำตัวสั้นๆ (ไม่เกิน 60 ตัวอักษร)</label>
+          <input type="text" id="pfBioIn" maxlength="60" autocomplete="off">
+          <div class="row">
+            <button class="sbtn" id="pfPick" type="button">เลือกรูปโปรไฟล์</button>
+            <button class="sbtn" id="pfDel" type="button">ลบรูป</button>
+          </div>
+          <input type="file" id="pfFile" accept="image/*" hidden>
+          <div class="row">
+            <button class="sbtn" id="pfSave" type="button">บันทึก</button>
+            <button class="sbtn" id="pfCancel" type="button">ยกเลิก</button>
+          </div>
+          <span class="st-sub" id="pfMsg" role="status"></span>
+        </div>
         <span class="st-sub" id="stSync">ข้อมูลของคุณจะบันทึกในบัญชีอัตโนมัติ</span>
         <span class="st-sub" id="stPrem" hidden></span>
         <span class="st-sub">รหัสบัญชี <code id="stUid" style="word-break:break-all"></code> <button class="sbtn" id="stCopyUid" type="button" style="padding:2px 10px;min-height:0">คัดลอก</button></span>
@@ -823,15 +851,18 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
       </div>
       <p class="msg" id="stAuthMsg" role="status"></p>
     </div></div>
+    <div class="st-tabs2" id="stTabs" role="tablist" aria-label="เลือกหุ้น"></div>
+    <span class="st-sub" id="stDesc"></span>
     <div class="st-price"><span id="stPrice">100.00</span><small id="stChg">+0.00%</small></div>
     <canvas id="stCv" aria-label="กราฟราคาหุ้นจำลอง"></canvas>
     <div class="st-flip" id="stFlip">ขึ้น 0 ครั้ง · ลง 0 ครั้ง</div>
     <div class="st-grid">
       <div><span>เงินสด</span><b id="stCash">1,000.00</b></div>
-      <div><span>หุ้นที่ถือ</span><b id="stSh">0</b></div>
+      <div><span>หุ้นตัวนี้ที่ถือ</span><b id="stSh">0</b></div>
       <div><span>มูลค่ารวม</span><b id="stTot">1,000.00</b></div>
       <div><span>กำไร/ขาดทุน</span><b id="stPl">0.00%</b></div>
     </div>
+    <span class="st-sub" id="stHold">ยังไม่ได้ถือหุ้นตัวไหน</span>
     <div class="row st-row">
       <button class="sbtn st-buy" id="stB1" type="button">ซื้อ 1 ใน 4</button>
       <button class="sbtn st-buy" id="stB2" type="button">ซื้อสุดตัว</button>
@@ -856,6 +887,24 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
 </div>
 
 <div class="wrap" id="view-premium" hidden></div>
+
+<div class="wrap" id="view-rank" hidden>
+  <header>
+    <button class="back" id="backRank" type="button">&larr; หน้าแพลตฟอร์ม</button>
+    <h1>จัดอันดับ</h1>
+    <p class="tagline">ดูว่าใครเล่นเกมไหน อยู่อันดับที่เท่าไหร่ ล็อกอินแล้วจะเห็นอันดับของคุณด้วย</p>
+  </header>
+  <div class="hud-label"><span>ตารางอันดับ 50 อันดับแรก</span><b id="rkState">พร้อม</b></div>
+  <div class="st">
+    <div class="st-box" id="rkMine"><b>อันดับของคุณ</b><span class="st-sub" id="rkMineTxt">ล็อกอินเพื่อดูอันดับของคุณ</span></div>
+    <div class="st-tabs"><button class="sbtn" id="rkTabS" type="button" aria-pressed="true">เกมหุ้น</button><button class="sbtn" id="rkTabR" type="button" aria-pressed="false">เกมวิ่งหมาป่า</button></div>
+    <div class="st-box">
+      <div class="row" style="justify-content:space-between"><b id="rkTitle">เกมหุ้น: มูลค่ารวม</b><button class="sbtn" id="rkRefresh" type="button">รีเฟรช</button></div>
+      <ol class="st-lb" id="rkLb"><li class="st-empty">กำลังโหลดอันดับ</li></ol>
+      <span class="st-sub" id="rkNote"></span>
+    </div>
+  </div>
+</div>
 
 <div class="wrap" id="view-runner" hidden>
   <header>
@@ -941,6 +990,9 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
       <span class="st-sub">พิมพ์ชื่อผู้เล่น หรือวางรหัสบัญชี แล้วเลือกจำนวนวันที่จะแบน </span>
       <input type="text" id="admQ" placeholder="ชื่อผู้เล่น หรือรหัสบัญชี" autocapitalize="none">
       <ul class="adm-list" id="admFound"></ul>
+      <div class="row"><button class="sbtn" id="admUsersBtn" type="button">ดูรายชื่อผู้ใช้งาน</button></div>
+      <span class="st-sub" id="admUsersInfo" hidden></span>
+      <ul class="adm-list" id="admUsers" hidden></ul>
       <b>แบนจากเกมไหน</b>
       <div class="row">
         <button class="sbtn" data-bg="stock" type="button" aria-pressed="false">เกมหุ้น</button>
@@ -1315,6 +1367,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   var mp3v = document.getElementById('view-mp3');
   var stockv = document.getElementById('view-stock');
   var runv = document.getElementById('view-runner');
+  var rankv = document.getElementById('view-rank');
   var premv = document.getElementById('view-premium');
   var loginv = document.getElementById('view-login');
   var partsv = document.getElementById('view-parts');
@@ -1339,8 +1392,8 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   function route() {
     var h = location.hash; if (h === '#premium') { location.hash = 'platforms'; return; }
     var view;
-    view = h === '#platforms' ? 'plats' : (h === '#report' ? 'report' : (h === '#cutout' ? 'cut' : (h === '#enhance' ? 'enh' : (h === '#mp3' ? 'mp3' : (h === '#stock' ? 'stock' : (h === '#premium' ? 'prem' : (h === '#login' ? 'login' : (h === '#parts' ? 'parts' : (h === '#runner' ? 'run' : 'home')))))))));
-    var views = { home: home, plats: plats, report: rep3, cut: cutv, enh: enhv, mp3: mp3v, stock: stockv, prem: premv, login: loginv, parts: partsv, run: runv };
+    view = h === '#platforms' ? 'plats' : (h === '#report' ? 'report' : (h === '#cutout' ? 'cut' : (h === '#enhance' ? 'enh' : (h === '#mp3' ? 'mp3' : (h === '#stock' ? 'stock' : (h === '#premium' ? 'prem' : (h === '#login' ? 'login' : (h === '#parts' ? 'parts' : (h === '#runner' ? 'run' : (h === '#rank' ? 'rank' : 'home'))))))))));
+    var views = { home: home, plats: plats, report: rep3, cut: cutv, enh: enhv, mp3: mp3v, stock: stockv, prem: premv, login: loginv, parts: partsv, run: runv, rank: rankv };
     Object.keys(views).forEach(function (k) { views[k].hidden = k !== view; });
     var el = views[view];
     el.classList.remove('enter');
@@ -1351,7 +1404,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
     (function () { var slot = document.getElementById(view === 'login' ? 'acctSlotLogin' : 'acctSlotStock'), box = document.getElementById('stAcct'); if (slot && box && box.parentNode !== slot) slot.appendChild(box); })();
     menuBtn.hidden = view === 'home';
     Array.prototype.forEach.call(menuPanel.querySelectorAll('button'), function (b) {
-      var go = b.getAttribute('data-go'), cur = view === 'home' ? '' : (view === 'plats' ? 'platforms' : (view === 'cut' ? 'cutout' : (view === 'enh' ? 'enhance' : (view === 'mp3' ? 'mp3' : (view === 'stock' ? 'stock' : (view === 'prem' ? 'premium' : (view === 'login' ? 'login' : (view === 'parts' ? 'parts' : (view === 'run' ? 'runner' : 'report')))))))));
+      var go = b.getAttribute('data-go'), cur = view === 'home' ? '' : (view === 'plats' ? 'platforms' : (view === 'cut' ? 'cutout' : (view === 'enh' ? 'enhance' : (view === 'mp3' ? 'mp3' : (view === 'stock' ? 'stock' : (view === 'prem' ? 'premium' : (view === 'login' ? 'login' : (view === 'parts' ? 'parts' : (view === 'run' ? 'runner' : (view === 'rank' ? 'rank' : 'report'))))))))));
       if (go === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     busy = false;
@@ -2765,40 +2818,82 @@ function remuxFmp4(ab) {
     function $(id) { return document.getElementById(id); }
     var sv = $('view-stock'), cv = $('stCv'), g = cv.getContext('2d');
     var KEY = 'ktxzStock', MAXP = 120, START = 1000;
-    var S = { hist: [100], cash: START, sh: 0, ups: 0, dns: 0, paused: false };
-    try { var raw = JSON.parse(localStorage.getItem(KEY) || 'null'); if (raw && raw.hist && raw.hist.length && isFinite(raw.cash) && isFinite(raw.sh)) { S = raw; } } catch (e) {}
+    var STK = [
+      { k: 'k', n: 'KTXZ', d: 'หุ้นกลางๆ ขึ้นลงพอๆ กัน สุ่ม 50/50', p0: 100, lo: 0.4, hi: 2.6 },
+      { k: 'b', n: 'BLUE', d: 'หุ้นนิ่ง ขยับน้อย ปลอดภัยแต่กำไรช้า', p0: 150, lo: 0.1, hi: 0.8 },
+      { k: 'w', n: 'WOLF', d: 'หุ้นแรง แกว่งหนักทั้งขึ้นและลง', p0: 60, lo: 1, hi: 6 },
+      { k: 'm', n: 'MOON', d: 'ส่วนใหญ่นิ่ง แต่บางทีพุ่งหรือร่วงแรงๆ', p0: 80, lo: 0.2, hi: 1.2, jump: 0.04 },
+      { k: 's', n: 'SAKURA', d: 'วิ่งเป็นช่วงๆ ขาขึ้นสลับขาลง เห็นเทรนด์ชัด', p0: 120, lo: 0.4, hi: 2, trend: true },
+      { k: 'n', n: 'NOVA', d: 'ราคาถูก ขยับเร็วและถี่ เสี่ยงสูง', p0: 25, lo: 2, hi: 9 }
+    ];
+    function fresh() { return { cash: START, cur: 0, paused: false, st: STK.map(function (d) { return { hist: [d.p0], sh: 0, ups: 0, dns: 0 }; }) }; }
+    var S = fresh(), mode = STK.map(function () { return { dir: 1, left: 0 }; });
+    try {
+      var raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (raw && isFinite(raw.cash)) {
+        if (raw.st && raw.st.length === STK.length) { S = raw; }
+        else if (raw.hist && raw.hist.length && isFinite(raw.sh)) { S.cash = raw.cash; S.paused = !!raw.paused; S.st[0] = { hist: raw.hist, sh: raw.sh, ups: raw.ups || 0, dns: raw.dns || 0 }; }
+      }
+      if (!S.cur || S.cur < 0 || S.cur >= STK.length) S.cur = 0;
+    } catch (e) { S = fresh(); }
     var timer = 0, scale = 1, W = 320, H = 200;
-    function price() { return S.hist[S.hist.length - 1]; }
+    function cs() { return S.st[S.cur]; }
+    function pr(i) { var h = S.st[i].hist; return h[h.length - 1]; }
+    function price() { return pr(S.cur); }
     function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
     function fmt(n, d) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }); }
     function msg(t) { var m = $('stMsg'); m.textContent = t; clearTimeout(msg.t); if (t) msg.t = setTimeout(function () { m.textContent = ''; }, 3500); }
-    function tick() {
-      var p = price(), up = Math.random() < 0.5, pct = 0.4 + Math.random() * 2.2;
+    function totAll() { var t = S.cash, i; for (i = 0; i < S.st.length; i++) t += S.st[i].sh * pr(i); return t; }
+    function sumUD(f) { var t = 0, i; for (i = 0; i < S.st.length; i++) t += S.st[i][f] || 0; return t; }
+    function step(i) {
+      var d = STK[i], x = S.st[i], p = pr(i), up, pct;
+      if (d.trend) {
+        var m = mode[i]; if (m.left <= 0) { m.dir = Math.random() < 0.5 ? 1 : -1; m.left = 15 + Math.floor(Math.random() * 25); } m.left--;
+        up = Math.random() < (m.dir > 0 ? 0.68 : 0.32);
+      } else up = Math.random() < 0.5;
+      pct = d.lo + Math.random() * (d.hi - d.lo);
+      if (d.jump && Math.random() < d.jump) pct = 8 + Math.random() * 12;
       var np = Math.max(1, Math.round(p * (1 + (up ? 1 : -1) * pct / 100) * 100) / 100);
-      S.hist.push(np); if (S.hist.length > MAXP) S.hist.shift();
-      if (np > p) S.ups++; else if (np < p) S.dns++;
-      save(); render();
+      x.hist.push(np); if (x.hist.length > MAXP) x.hist.shift();
+      if (np > p) x.ups++; else if (np < p) x.dns++;
     }
+    function tick() { for (var i = 0; i < STK.length; i++) step(i); save(); render(); }
     function fit() {
       var dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 320;
       W = 320; H = 200; cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr * H / W); scale = cv.width / W;
       render();
     }
+    function chgOf(i) { var h = S.st[i].hist, p = h[h.length - 1], pv = h.length > 1 ? h[h.length - 2] : p; return pv ? (p - pv) / pv * 100 : 0; }
+    function buildTabs() {
+      var box = $('stTabs'); if (box.children.length) return;
+      STK.forEach(function (d, i) {
+        var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-i', i);
+        b.innerHTML = '<b></b><small></small>'; b.firstChild.textContent = d.n;
+        b.addEventListener('click', function () { S.cur = i; save(); render(); });
+        box.appendChild(b);
+      });
+    }
     function render() {
-      var h = S.hist, p = h[h.length - 1], prev = h.length > 1 ? h[h.length - 2] : p, chg = prev ? (p - prev) / prev * 100 : 0;
+      buildTabs();
+      var c = cs(), h = c.hist, p = h[h.length - 1], chg = chgOf(S.cur);
       $('stPrice').textContent = fmt(p); $('stChg').textContent = (chg >= 0 ? '+' : '') + fmt(chg) + '%';
       var box = $('stPrice').parentNode; box.className = 'st-price ' + (chg > 0 ? 'up' : chg < 0 ? 'dn' : '');
-      $('stFlip').textContent = 'ขึ้น ' + S.ups + ' ครั้ง · ลง ' + S.dns + ' ครั้ง (ใกล้เคียงกัน เพราะสุ่ม 50/50)';
-      var tot = S.cash + S.sh * p, pl = (tot - START) / START * 100;
-      $('stCash').textContent = fmt(S.cash); $('stSh').textContent = fmt(S.sh, S.sh % 1 ? 2 : 0); $('stTot').textContent = fmt(tot);
+      $('stDesc').textContent = STK[S.cur].n + ': ' + STK[S.cur].d;
+      $('stFlip').textContent = 'ขึ้น ' + c.ups + ' ครั้ง · ลง ' + c.dns + ' ครั้ง';
+      var tb = $('stTabs').children, i;
+      for (i = 0; i < tb.length; i++) { var cg = chgOf(i), sm = tb[i].lastChild; tb[i].setAttribute('aria-pressed', i === S.cur ? 'true' : 'false'); sm.textContent = fmt(pr(i)) + ' ' + (cg >= 0 ? '▲' : '▼'); sm.className = cg > 0 ? 'up' : cg < 0 ? 'dn' : ''; }
+      var tot = totAll(), pl = (tot - START) / START * 100, hold = [];
+      for (i = 0; i < S.st.length; i++) if (S.st[i].sh > 0) hold.push(STK[i].n + ' ' + fmt(S.st[i].sh, S.st[i].sh % 1 ? 2 : 0));
+      $('stHold').textContent = hold.length ? 'หุ้นที่ถือทั้งหมด: ' + hold.join(' · ') : 'ยังไม่ได้ถือหุ้นตัวไหน';
+      $('stCash').textContent = fmt(S.cash); $('stSh').textContent = fmt(c.sh, c.sh % 1 ? 2 : 0); $('stTot').textContent = fmt(tot);
       var pe = $('stPl'); pe.textContent = (pl >= 0 ? '+' : '') + fmt(pl) + '%'; pe.style.color = pl > 0 ? '#3dffa0' : pl < 0 ? '#ff5d7a' : '';
-      $('stB1').disabled = $('stB2').disabled = S.cash < p * 0.01; $('stS1').disabled = $('stS2').disabled = S.sh <= 0;
+      $('stB1').disabled = $('stB2').disabled = S.cash < p * 0.01; $('stS1').disabled = $('stS2').disabled = c.sh <= 0;
       $('stPause').textContent = S.paused ? 'เล่นต่อ' : 'หยุดชั่วคราว'; $('stState').textContent = S.paused ? 'หยุดอยู่' : 'กำลังวิ่ง';
       draw();
     }
     function draw() {
       g.setTransform(scale, 0, 0, scale, 0, 0); g.fillStyle = '#050b1c'; g.fillRect(0, 0, W, H);
-      var h = S.hist, mn = Infinity, mx = -Infinity, i;
+      var h = cs().hist, mn = Infinity, mx = -Infinity, i;
       for (i = 0; i < h.length; i++) { if (h[i] < mn) mn = h[i]; if (h[i] > mx) mx = h[i]; }
       if (mx - mn < 1) { mx += 1; mn -= 1; } var pad = (mx - mn) * 0.12; mn -= pad; mx += pad;
       var L = 6, R = 52, T = 10, B = 10, cw = W - L - R, ch = H - T - B;
@@ -2815,18 +2910,18 @@ function remuxFmp4(ab) {
       g.fillStyle = col; g.beginPath(); g.arc(lx, ly, 3.5, 0, 6.283); g.fill();
     }
     function buy(frac) {
-      var p = price(), amt = S.cash * frac; if (amt < p * 0.01) return;
+      var c = cs(), p = price(), amt = S.cash * frac; if (amt < p * 0.01) return;
       var n = Math.floor(amt / p * 100) / 100; if (n <= 0) return;
-      S.sh = Math.round((S.sh + n) * 100) / 100; S.cash = Math.round((S.cash - n * p) * 100) / 100; save(); cloudSoon(); render(); msg('ซื้อ ' + fmt(n, 2) + ' หุ้น ที่ราคา ' + fmt(p));
+      c.sh = Math.round((c.sh + n) * 100) / 100; S.cash = Math.round((S.cash - n * p) * 100) / 100; save(); cloudSoon(); render(); msg('ซื้อ ' + STK[S.cur].n + ' ' + fmt(n, 2) + ' หุ้น ที่ราคา ' + fmt(p));
     }
     function sell(frac) {
-      var p = price(), n = frac >= 1 ? S.sh : Math.floor(S.sh * frac * 100) / 100; if (n <= 0) return;
-      S.sh = Math.round((S.sh - n) * 100) / 100; S.cash = Math.round((S.cash + n * p) * 100) / 100; save(); cloudSoon(); render(); msg('ขาย ' + fmt(n, 2) + ' หุ้น ที่ราคา ' + fmt(p));
+      var c = cs(), p = price(), n = frac >= 1 ? c.sh : Math.floor(c.sh * frac * 100) / 100; if (n <= 0) return;
+      c.sh = Math.round((c.sh - n) * 100) / 100; S.cash = Math.round((S.cash + n * p) * 100) / 100; save(); cloudSoon(); render(); msg('ขาย ' + STK[S.cur].n + ' ' + fmt(n, 2) + ' หุ้น ที่ราคา ' + fmt(p));
     }
     $('stB1').addEventListener('click', function () { buy(0.25); }); $('stB2').addEventListener('click', function () { buy(1); });
     $('stS1').addEventListener('click', function () { sell(0.25); }); $('stS2').addEventListener('click', function () { sell(1); });
     $('stPause').addEventListener('click', function () { S.paused = !S.paused; save(); render(); run(); });
-    $('stReset').addEventListener('click', function () { S = { hist: [100], cash: START, sh: 0, ups: 0, dns: 0, paused: false }; save(); cloudSoon(); render(); run(); msg('เริ่มใหม่แล้ว ได้เงินจำลอง 1,000'); });
+    $('stReset').addEventListener('click', function () { S = fresh(); mode = STK.map(function () { return { dir: 1, left: 0 }; }); save(); cloudSoon(); render(); run(); msg('เริ่มใหม่แล้ว ได้เงินจำลอง 1,000'); });
     $('backStock').addEventListener('click', function () { location.hash = 'platforms'; });
     function run() { clearInterval(timer); timer = 0; if (!sv.hidden && !document.hidden && !S.paused) timer = setInterval(tick, 1000); }
     window.addEventListener('hashchange', function () { setTimeout(function () { if (!sv.hidden) fit(); run(); }, 30); });
@@ -2862,15 +2957,15 @@ function remuxFmp4(ab) {
       }).catch(function (e) { loading = null; amsg('โหลดระบบบัญชีไม่ได้ ต้องต่อเน็ต แล้วลองใหม่', true); try { console.error(e); } catch (x) {} return null; });
       return loading;
     }
-    function showAuth() { $('stOut').hidden = !!user; $('stIn').hidden = !user; if (user) { $('stUser').textContent = uname || user.email || ''; $('stUid').textContent = user.uid; } }
-    function totalNow() { return Math.round((S.cash + S.sh * price()) * 100) / 100; }
+    function showAuth() { $('stOut').hidden = !!user; $('stIn').hidden = !user; if (user) { $('stUser').textContent = uname || user.email || ''; $('stUid').textContent = user.uid; } else { try { $('pfForm').hidden = true; $('pfEdit').hidden = false; } catch (e) {} } try { pfPaint(); } catch (e) {} }
+    function totalNow() { return Math.round(totAll() * 100) / 100; }
     function onUser(u) {
-      user = u; uname = u ? (u.displayName || '') : ''; showAuth(); afterUser(u);
+      user = u; uname = u ? (u.displayName || '') : ''; showAuth(); afterUser(u); try { pfLoad(); } catch (e) {}
       if (!u) { refreshLb(); return; }
       $('stSync').textContent = 'กำลังโหลดข้อมูลจากบัญชี';
       checkBan(u).then(function () { return fb.fs.getDoc(fb.fs.doc(fb.db, 'users', u.uid)); }).then(function (d) {
         if (d.exists() && isFinite(d.data().cash) && isFinite(d.data().sh) && isFinite(d.data().price)) {
-          var v = d.data(); S.hist = [v.price]; S.cash = v.cash; S.sh = v.sh; S.ups = v.ups || 0; S.dns = v.dns || 0; save(); render();
+          var v = d.data(); S.cash = v.cash; var sk = v.stocks && typeof v.stocks === 'object' ? v.stocks : null; STK.forEach(function (dd, ii) { var o = sk && sk[dd.k]; if (o && isFinite(o.p) && isFinite(o.sh)) { S.st[ii].hist = [o.p]; S.st[ii].sh = o.sh; } else if (!sk && ii === 0) { S.st[0].hist = [v.price]; S.st[0].sh = v.sh; } else { S.st[ii].sh = 0; } }); save(); render();
           $('stSync').textContent = 'โหลดข้อมูลจากบัญชีแล้ว ข้อมูลใหม่จะบันทึกอัตโนมัติ'; msg('โหลดเงินและหุ้นจากบัญชีแล้ว');
           lastCloud = Date.now(); refreshLb();
         } else { cloudSave(true); }
@@ -2883,7 +2978,7 @@ function remuxFmp4(ab) {
       dirty = false; lastCloud = Date.now();
       var p = price(), tot = totalNow(), name = (uname || user.displayName || 'ผู้เล่น').slice(0, 16), ts = fb.fs.serverTimestamp();
       Promise.all([
-        fb.fs.setDoc(fb.fs.doc(fb.db, 'users', user.uid), { price: p, cash: S.cash, sh: S.sh, ups: S.ups, dns: S.dns, updatedAt: ts }),
+        fb.fs.setDoc(fb.fs.doc(fb.db, 'users', user.uid), { price: pr(0), cash: S.cash, sh: S.st[0].sh, ups: sumUD('ups'), dns: sumUD('dns'), stocks: (function () { var o = {}; STK.forEach(function (dd, ii) { o[dd.k] = { p: pr(ii), sh: S.st[ii].sh }; }); return o; })(), updatedAt: ts }),
         fb.fs.setDoc(fb.fs.doc(fb.db, 'board', user.uid), { name: name, total: tot, updatedAt: ts })
       ]).then(function () { $('stSync').textContent = 'บันทึกในบัญชีแล้ว'; refreshLb(); }).catch(function (e) { dirty = true; $('stSync').textContent = 'บันทึกในบัญชีไม่ได้ ' + errText(e); });
     }
@@ -2934,6 +3029,71 @@ function remuxFmp4(ab) {
     $('stRefresh').addEventListener('click', refreshLb);
     document.addEventListener('visibilitychange', function () { if (document.hidden && user && dirty) cloudSave(false); });
     window.addEventListener('pagehide', function () { if (user && dirty) cloudSave(false); });
+    // ---- profile (name, bio, picture) ----
+    var pf = { avatar: '', bio: '', newAv: null, ok: false };
+    function pfPaint() {
+      var av = $('pfAv'), nm = (uname || (user && user.displayName) || (user && user.email) || '?');
+      if (pf.avatar) { av.style.backgroundImage = 'url(' + pf.avatar + ')'; av.textContent = ''; }
+      else { av.style.backgroundImage = ''; av.textContent = nm.trim().charAt(0).toUpperCase(); }
+      $('pfBio').textContent = pf.bio || 'ยังไม่ได้แนะนำตัว';
+      var h = document.querySelector('#view-login h1'); if (h) h.textContent = user ? 'โปรไฟล์' : 'เข้าสู่ระบบ';
+      var t = document.querySelector('#view-login .tagline'); if (t) t.textContent = user ? 'เปลี่ยนรูปและคำแนะนำตัวของคุณได้ที่นี่' : 'สมัครหรือเข้าสู่ระบบเพื่อเซฟเงินในเกมหุ้นข้ามเครื่อง ถ้ายังไม่อยากสมัคร เข้าเว็บโดยไม่ล็อกอินได้เลย';
+    }
+    function pfLoad() {
+      pf.avatar = ''; pf.bio = ''; pf.ok = false; pfPaint();
+      if (!fb || !user) return;
+      var uid = user.uid;
+      fb.fs.getDoc(fb.fs.doc(fb.db, 'profiles', uid)).then(function (d) {
+        if (!user || user.uid !== uid) return;
+        pf.ok = true;
+        if (d.exists()) { var v = d.data(); pf.avatar = typeof v.avatar === 'string' ? v.avatar : ''; pf.bio = typeof v.bio === 'string' ? v.bio : ''; }
+        pfPaint();
+      }).catch(function () { pf.ok = false; });
+    }
+    function pfMsg(t) { $('pfMsg').textContent = t || ''; }
+    $('pfEdit').addEventListener('click', function () {
+      $('pfBioIn').value = pf.bio; pf.newAv = null; pfMsg('');
+      $('pfForm').hidden = false; $('pfEdit').hidden = true;
+    });
+    $('pfCancel').addEventListener('click', function () { $('pfForm').hidden = true; $('pfEdit').hidden = false; pf.newAv = null; pfPaint(); });
+    $('pfPick').addEventListener('click', function () { $('pfFile').click(); });
+    $('pfDel').addEventListener('click', function () { pf.newAv = ''; $('pfAv').style.backgroundImage = ''; $('pfAv').textContent = ((uname || (user && user.displayName) || '?').trim().charAt(0) || '?').toUpperCase(); pfMsg('จะลบรูปเมื่อกดบันทึก'); });
+    $('pfFile').addEventListener('change', function () {
+      var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+      if (f.size > 15 * 1024 * 1024) { pfMsg('ไฟล์ใหญ่เกินไป เลือกรูปที่เล็กกว่า 15 MB'); return; }
+      var url = URL.createObjectURL(f), im = new Image();
+      im.onload = function () {
+        try {
+          var sw = im.naturalWidth, sh = im.naturalHeight, m = Math.min(sw, sh), c = document.createElement('canvas'); c.width = c.height = 160;
+          var x = c.getContext('2d'); x.fillStyle = '#0a1c3e'; x.fillRect(0, 0, 160, 160);
+          x.drawImage(im, (sw - m) / 2, (sh - m) / 2, m, m, 0, 0, 160, 160);
+          var du = c.toDataURL('image/jpeg', 0.82);
+          if (du.length > 20000) du = c.toDataURL('image/jpeg', 0.6);
+          if (du.length > 20000) { pfMsg('รูปนี้ใหญ่เกินไป ลองรูปอื่น'); URL.revokeObjectURL(url); return; }
+          pf.newAv = du; $('pfAv').style.backgroundImage = 'url(' + du + ')'; $('pfAv').textContent = ''; pfMsg('ตัดรูปจากตรงกลางให้เป็นวงกลมแล้ว กดบันทึกเพื่อใช้');
+        } catch (e) { pfMsg('ใช้รูปนี้ไม่ได้ ลองรูปอื่น'); }
+        URL.revokeObjectURL(url);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); pfMsg('เปิดรูปนี้ไม่ได้ ลองรูปอื่น (jpg หรือ png)'); };
+      im.src = url;
+    });
+    $('pfSave').addEventListener('click', function () {
+      if (!user || !fb) { pfMsg('ยังไม่ได้ล็อกอิน'); return; }
+      var name = (uname || user.displayName || 'ผู้เล่น').slice(0, 16), bio = $('pfBioIn').value.trim().slice(0, 60), av = pf.newAv === null ? pf.avatar : pf.newAv;
+      if (!name) { pfMsg('ใส่ชื่อก่อน'); return; }
+      var btn = $('pfSave'); btn.disabled = true; pfMsg('กำลังบันทึก');
+      var u = user, uid = u.uid, ts = fb.fs.serverTimestamp();
+      var jobs = [fb.fs.setDoc(fb.fs.doc(fb.db, 'profiles', uid), { name: name, bio: bio, avatar: av, updatedAt: ts })];
+      Promise.all(jobs).then(function () {
+        uname = name; pf.bio = bio; pf.avatar = av; pf.newAv = null; pf.ok = true;
+        $('stUser').textContent = name; pfPaint();
+        $('pfForm').hidden = true; $('pfEdit').hidden = false; pfMsg('');
+        K.toast('บันทึกโปรไฟล์แล้ว');
+      }).catch(function (e) {
+        var c = e && e.code || '';
+        pfMsg(c.indexOf('permission') >= 0 ? 'บันทึกไม่ได้ กฎของ Firebase ยังไม่ได้อัปเดตสำหรับโปรไฟล์ (บอกเจ้าของเว็บ)' : 'บันทึกไม่ได้ ' + errText(e));
+      }).then(function () { btn.disabled = false; });
+    });
     setAmode('in');
     // ---- runner game (wolf) ----
     (function () {
@@ -3084,6 +3244,61 @@ function remuxFmp4(ab) {
       $('rnRefresh').addEventListener('click', refreshRun);
       reset(); draw(); runUI(); if (location.hash === '#runner') refreshRun();
     })();
+    // ---- ranking page ----
+    (function () {
+      var rkTab = 'stock', busyR = false;
+      var CFG = { stock: { coll: 'board', field: 'total', title: 'เกมหุ้น: มูลค่ารวม (เงินสด + หุ้น)', unit: function (v) { return fmt(v, 2); }, name: 'เกมหุ้น' },
+                  runner: { coll: 'runner', field: 'score', title: 'เกมวิ่งหมาป่า: คะแนนสูงสุด', unit: function (v) { return String(v); }, name: 'เกมวิ่งหมาป่า' } };
+      function myRank(f, g) {
+        var c = CFG[g];
+        return f.fs.getDoc(f.fs.doc(f.db, c.coll, user.uid)).then(function (d) {
+          if (!d.exists()) return { g: g, none: true };
+          var val = d.data()[c.field];
+          if (!f.fs.getCountFromServer || !f.fs.where) return { g: g, val: val, rank: 0 };
+          return f.fs.getCountFromServer(f.fs.query(f.fs.collection(f.db, c.coll), f.fs.where(c.field, '>', val))).then(function (sn) { return { g: g, val: val, rank: sn.data().count + 1 }; });
+        }).catch(function () { return { g: g, err: true }; });
+      }
+      function mineText(r) {
+        var c = CFG[r.g];
+        if (r.err) return c.name + ': โหลดอันดับของคุณไม่ได้';
+        if (r.none) return c.name + ': ยังไม่มีอันดับ (เล่นแล้วบันทึกคะแนนก่อน)';
+        return c.name + ': ' + (r.rank ? 'อันดับที่ ' + r.rank : 'อยู่ในตาราง') + ' (' + c.unit(r.val) + ')';
+      }
+      function refreshRank() {
+        if (busyR) return; busyR = true;
+        var c = CFG[rkTab], ol = $('rkLb');
+        $('rkTabS').setAttribute('aria-pressed', rkTab === 'stock' ? 'true' : 'false'); $('rkTabR').setAttribute('aria-pressed', rkTab === 'runner' ? 'true' : 'false');
+        $('rkTitle').textContent = c.title; $('rkState').textContent = 'กำลังโหลด';
+        ol.innerHTML = '<li class="st-empty">กำลังโหลดอันดับ</li>';
+        loadFb().then(function (f) {
+          if (!f) { ol.innerHTML = '<li class="st-empty">โหลดอันดับไม่ได้ ต้องต่อเน็ต</li>'; $('rkState').textContent = 'ออฟไลน์'; return; }
+          var jobs = [f.fs.getDocs(f.fs.query(f.fs.collection(f.db, c.coll), f.fs.orderBy(c.field, 'desc'), f.fs.limit(50)))];
+          if (user) jobs.push(myRank(f, 'stock'), myRank(f, 'runner'));
+          return Promise.all(jobs).then(function (res) {
+            var snap = res[0]; ol.innerHTML = '';
+            if (snap.empty) ol.innerHTML = '<li class="st-empty">ยังไม่มีใครในอันดับ เป็นคนแรกเลย</li>';
+            var n = 0;
+            snap.forEach(function (d) {
+              n++; var v = d.data(), li = document.createElement('li'), a = document.createElement('b'), nm = document.createElement('span'), sc = document.createElement('span');
+              a.className = 'rk'; a.textContent = n; nm.className = 'nm'; nm.textContent = v.name || 'ผู้เล่น'; sc.className = 'sc'; sc.textContent = c.unit(v[c.field]);
+              if (user && d.id === user.uid) li.className = 'me';
+              li.appendChild(a); li.appendChild(nm); li.appendChild(sc); ol.appendChild(li);
+            });
+            $('rkNote').textContent = 'แสดงสูงสุด 50 อันดับ · อัปเดตเมื่อเปิดหน้านี้หรือกดรีเฟรช';
+            $('rkState').textContent = 'พร้อม';
+            $('rkMineTxt').textContent = user ? mineText(res[1]) + '\n' + mineText(res[2]) : 'ล็อกอินเพื่อดูอันดับของคุณ (ไปที่เมนู โปรไฟล์ / เข้าสู่ระบบ)';
+          });
+        }).catch(function () { ol.innerHTML = '<li class="st-empty">โหลดอันดับไม่ได้</li>'; $('rkState').textContent = 'ผิดพลาด'; }).then(function () { busyR = false; });
+      }
+      $('rkMineTxt').style.whiteSpace = 'pre-line';
+      $('rkTabS').addEventListener('click', function () { rkTab = 'stock'; busyR = false; refreshRank(); });
+      $('rkTabR').addEventListener('click', function () { rkTab = 'runner'; busyR = false; refreshRank(); });
+      $('rkRefresh').addEventListener('click', function () { busyR = false; refreshRank(); });
+      $('backRank').addEventListener('click', function () { location.hash = 'platforms'; });
+      window.rankUI = function () { busyR = false; refreshRank(); };
+      window.addEventListener('hashchange', function () { if (location.hash === '#rank') window.rankUI(); });
+      if (location.hash === '#rank') window.rankUI();
+    })();
     // ---- ban system + owner room ----
     var K = window.KTXZ, admList = [], admBan = {}, banned = false, banInfo = null, selUid = '', GN = { stock: 'เกมหุ้น', runner: 'เกมวิ่งหมาป่า', all: 'ทุกเกม' }, selG = { stock: false, runner: false };
     function premUI() {}
@@ -3132,7 +3347,7 @@ function remuxFmp4(ab) {
         var bk = ''; try { bk = sessionStorage.getItem('ktxzBack') || ''; sessionStorage.removeItem('ktxzBack'); } catch (e) {}
         K.toast('เข้าสู่ระบบแล้ว'); location.hash = bk || 'platforms';
       }
-      banned = false; banInfo = null; banScr(); if (window.runUI) window.runUI();
+      banned = false; banInfo = null; banScr(); if (window.runUI) window.runUI(); if (window.rankUI && location.hash === '#rank') window.rankUI();
       if (!u) { $('admBox').hidden = true; return; }
       admLoad();
     }
@@ -3144,9 +3359,9 @@ function remuxFmp4(ab) {
       ]).then(function (r) {
         admBan = {}; admList = [];
         r[0].forEach(function (d) { var x = parseBan({ exists: function () { return true; }, data: function () { return d.data(); } }); x.uid = d.id.split('_')[0]; x.game = d.id.indexOf('_') > 0 ? d.id.split('_')[1] : 'all'; admBan[d.id] = x; });
-        r[1].forEach(function (d) { admList.push({ id: d.id, name: d.data().name || '', total: d.data().total || 0 }); });
+        r[1].forEach(function (d) { admList.push({ id: d.id, name: d.data().name || '', total: d.data().total || 0, st: true }); });
         return fb.fs.getDocs(fb.fs.query(fb.fs.collection(fb.db, 'runner'), fb.fs.orderBy('score', 'desc'), fb.fs.limit(100))).then(function (rr) {
-          rr.forEach(function (d) { if (!admList.some(function (p) { return p.id === d.id; })) admList.push({ id: d.id, name: d.data().name || '', total: 0 }); });
+          rr.forEach(function (d) { var ex = null; admList.forEach(function (p) { if (p.id === d.id) ex = p; }); if (ex) ex.run = d.data().score || 0; else admList.push({ id: d.id, name: d.data().name || '', total: 0, run: d.data().score || 0 }); });
         }).catch(function () {}).then(function () { $('admBox').hidden = false; admRender(); });
       }).catch(function () { $('admBox').hidden = true; });
     }
@@ -3161,11 +3376,24 @@ function remuxFmp4(ab) {
       if (!out.length && q.length >= 20 && /^[a-z0-9]+$/i.test(q)) out = [{ id: q.trim(), name: '', total: 0 }];
       return out;
     }
-    function li(parent, text, btnText, fn) {
+    function li(parent, text, btnText, fn, btn2, fn2) {
       var l = document.createElement('li'), sp = document.createElement('span'); sp.textContent = text; l.appendChild(sp);
-      if (btnText) { var b = document.createElement('button'); b.className = 'sbtn'; b.type = 'button'; b.textContent = btnText; b.addEventListener('click', fn); l.appendChild(b); }
+      if (btnText) {
+        var row = document.createElement('div'); row.className = 'row';
+        var b = document.createElement('button'); b.className = 'sbtn'; b.type = 'button'; b.textContent = btnText; b.addEventListener('click', fn); row.appendChild(b);
+        if (btn2) { var b2 = document.createElement('button'); b2.className = 'sbtn'; b2.type = 'button'; b2.textContent = btn2; b2.addEventListener('click', function () { fn2(b2); }); row.appendChild(b2); }
+        l.appendChild(row);
+      }
       parent.appendChild(l);
     }
+    function copyTxt(t, btn) {
+      function ok() { var o = btn.textContent; btn.textContent = 'คัดลอกแล้ว ✓'; setTimeout(function () { btn.textContent = o; }, 1500); }
+      function fallback() {
+        try { var ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0'; document.body.appendChild(ta); ta.focus(); ta.select(); var r = document.execCommand('copy'); ta.remove(); if (r) ok(); else btn.textContent = 'คัดลอกไม่ได้'; } catch (e) { btn.textContent = 'คัดลอกไม่ได้'; }
+      }
+      try { navigator.clipboard.writeText(t).then(ok, fallback); } catch (e) { fallback(); }
+    }
+    var usersOpen = false;
     function admRender() {
       var f = $('admFound'), ul = $('admList'), q = $('admQ').value;
       f.innerHTML = ''; ul.innerHTML = '';
@@ -3175,6 +3403,19 @@ function remuxFmp4(ab) {
         });
       }
       if (selUid) li(f, 'เลือกแล้ว: ' + $('admQ').value + ' (' + selUid.slice(0, 8) + '…)', 'ยกเลิกเลือก', function () { selUid = ''; $('admQ').value = ''; admRender(); });
+      var uu = $('admUsers'); uu.innerHTML = '';
+      if (usersOpen) {
+        var arr = admList.slice().sort(function (a, b) { return (a.name || '').localeCompare(b.name || ''); });
+        $('admUsersInfo').hidden = false;
+        $('admUsersInfo').textContent = 'ผู้ใช้ที่เคยขึ้นอันดับ ' + arr.length + ' คน (คนที่สมัครแล้วแต่ยังไม่เคยเล่น จะยังไม่อยู่ในรายชื่อนี้ ดูได้ที่ Firebase > Authentication)';
+        arr.forEach(function (p) {
+          var bn = Object.keys(admBan).filter(function (k) { return admBan[k].uid === p.id && admBan[k].until > Date.now(); }).map(function (k) { return GN[admBan[k].game] || admBan[k].game; });
+          var parts = []; if (p.st) parts.push('หุ้น ' + p.total.toLocaleString('en-US')); if (p.run != null) parts.push('วิ่ง ' + p.run);
+          li(uu, (p.name || '(ไม่มีชื่อ)') + ' · ' + parts.join(' · ') + ' · ' + p.id.slice(0, 8) + '…' + (bn.length ? ' · ถูกแบน: ' + bn.join(', ') : ''), 'เลือกแบน', function () { selUid = p.id; $('admQ').value = p.name || p.id; usersOpen = false; $('admUsersBtn').textContent = 'ดูรายชื่อผู้ใช้งาน'; admRender(); try { $('admQ').scrollIntoView({ block: 'center' }); } catch (e) {} }, 'คัดลอกชื่อ', function (b) { copyTxt(p.name || p.id, b); });
+        });
+        if (!arr.length) li(uu, 'ยังไม่มีผู้ใช้ในตารางอันดับ');
+      }
+      uu.hidden = !usersOpen; if (!usersOpen) $('admUsersInfo').hidden = true;
       var ids = Object.keys(admBan), n = 0;
       ids.forEach(function (id) {
         var bi = admBan[id]; if (bi.until <= Date.now()) return; n++;
@@ -3246,6 +3487,7 @@ function remuxFmp4(ab) {
       chain.then(function () { admRender(); $('admMsg').textContent = 'ปลดแบนแล้ว'; if (!$('admHist').hidden) histLoad(); })
         .catch(function (er) { admRender(); $('admMsg').textContent = 'ทำไม่สำเร็จ ' + errText(er); });
     }
+    $('admUsersBtn').addEventListener('click', function () { usersOpen = !usersOpen; $('admUsersBtn').textContent = usersOpen ? 'ซ่อนรายชื่อผู้ใช้งาน' : 'ดูรายชื่อผู้ใช้งาน'; admRender(); });
     $('admQ').addEventListener('input', function () { selUid = ''; admRender(); });
     $('admBanDays').addEventListener('click', function () { doBan(false); });
     $('admBanPerm').addEventListener('click', function () { doBan(true); });
